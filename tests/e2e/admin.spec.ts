@@ -19,7 +19,39 @@ test("admin event locations use a dropdown and preserve other existing venues", 
   await expect(page.getByLabel("Other location name", { exact: true })).toHaveValue("Arts District Courtyard");
 });
 
-for (const path of ["/admin", "/admin/events", "/admin/applications", "/admin/applications/export", "/admin/messages", "/admin/media", "/admin/homepage", "/admin/session"]) {
+test("admins can personalize and save the application confirmation email", async ({ page, isMobile }) => {
+  test.skip(isMobile, "This test edits a template shared across devices.");
+  await page.goto("/admin/login");
+  await page.getByLabel("Email", { exact: true }).fill("admin@example.test");
+  await page.getByLabel("Password", { exact: true }).fill("e2e-valid-admin-password");
+  await page.getByRole("button", { name: "Sign in", exact: true }).click();
+  await expect(page).toHaveURL("/admin");
+  await page.getByRole("navigation", { name: "Admin navigation" }).getByRole("link", { name: "Applications", exact: true }).click();
+  await page.getByRole("link", { name: "Confirmation email", exact: true }).click();
+
+  const subject = page.getByRole("textbox", { name: "Subject", exact: true });
+  const message = page.getByRole("textbox", { name: "Message", exact: true });
+  const save = page.getByRole("button", { name: "Save confirmation email" });
+  await expect(subject).toHaveValue("MarketElla application received · {{referenceCode}}");
+  await subject.fill("See you at {{eventTitle}}, {{firstName}}!");
+  await message.fill("Thanks, {{firstNme}}!");
+  await save.click();
+  await expect(page.getByRole("main").getByRole("alert")).toContainText("{{firstNme}}");
+  await expect(message).toHaveValue("Thanks, {{firstNme}}!");
+
+  const editedMessage = "Thanks, {{firstName}}!\n\nApplication reference: {{referenceCode}}";
+  await message.fill(editedMessage);
+  await page.getByText("Preview with sample details", { exact: true }).click();
+  await expect(page.getByText("See you at Summer Market, Taylor!")).toBeVisible();
+  await expect(page.getByText(/Application reference: MKT-SAMPLE-1234/)).toBeVisible();
+  await save.click();
+  await expect(page.getByRole("status")).toContainText("Saved.");
+  await page.reload();
+  await expect(subject).toHaveValue("See you at {{eventTitle}}, {{firstName}}!");
+  await expect(message).toHaveValue(editedMessage);
+});
+
+for (const path of ["/admin", "/admin/events", "/admin/applications", "/admin/applications/confirmation-email", "/admin/applications/export", "/admin/messages", "/admin/media", "/admin/homepage", "/admin/session"]) {
   test(`anonymous access to ${path} redirects to login`, async ({ request }) => {
     const response = await request.get(path, { maxRedirects: 0 });
     expect(response.status()).toBe(307);

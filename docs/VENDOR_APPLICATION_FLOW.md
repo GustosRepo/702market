@@ -32,6 +32,11 @@ brand, and hides incomplete sample records.
 
 ## Confirmation email
 
+In Admin → Applications → Confirmation email, edit the subject and message for
+new general and food vendor applications. The editor includes a sample preview
+and optional placeholders for applicant and event details. Until an admin saves
+the template, MarketElla uses the default confirmation wording.
+
 Confirmation email is optional and uses Resend's HTTP API. Configure these server-only environment variables in the deployment:
 
 ```text

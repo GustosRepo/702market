@@ -182,6 +182,11 @@
   accent-color: #ff167d;
 }
 
+.admin-shell .confirmation-email-form :is(input[name="subject"], textarea[name="body"]),
+.admin-shell .confirmation-email-preview {
+  font-family: system-ui, sans-serif;
+}
+
 .admin-shell .admin-modal-close {
   border: 1px solid var(--plum);
   border-radius: 999px;

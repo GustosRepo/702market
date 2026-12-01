@@ -137,7 +137,13 @@ export default async function AdminApplicationsPage({ searchParams }: AdminAppli
 
   return (
     <AdminShell title="Applications">
-      <div className="admin-toolbar"><p>Review vendors, private documents, status, and payments.</p><a className="button button-dark" href={exportHref}>Export CSV ↓</a></div>
+      <div className="admin-toolbar">
+        <p>Review vendors, private documents, status, and payments.</p>
+        <div className="flex flex-wrap gap-2">
+          <Link className="button button-dark" href="/admin/applications/confirmation-email">Confirmation email</Link>
+          <a className="button button-dark" href={exportHref}>Export CSV ↓</a>
+        </div>
+      </div>
       <section className="admin-filter-row" aria-label="Application archive filters">
         {(["active", "archived", "all"] as const).map((value) => (
           <Link className={archive === value ? "filter-active" : ""} href={makeHref({ archive: value, eventSlug, group, status, applicationType, paymentStatus })} key={value}>{value}</Link>

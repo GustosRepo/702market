@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import MarketEllaWordmark from "@/components/marketella-wordmark";
 import { getAdminSession, getAdminEmails, hasSupabaseEnv } from "@/lib/admin-auth";
 import { hasAdminSessionSecret } from "@/lib/admin-session";
 import LoginForm from "./LoginForm";
@@ -22,7 +23,8 @@ export default async function AdminLoginPage() {
     <main className="admin-login-page">
       <section className="admin-login-panel">
         <Link className="admin-brand" href="/" aria-label="MarketElla home">
-          Market<span>Ella</span><small>Admin</small>
+          <MarketEllaWordmark />
+          <small>Admin</small>
         </Link>
         <div className="admin-login-copy">
           <p className="eyebrow">Staff login</p>

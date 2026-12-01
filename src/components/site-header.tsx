@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useId, useRef, useState } from "react";
+import MarketEllaWordmark from "@/components/marketella-wordmark";
 import { siteNavLinks } from "@/components/site-navigation";
 import styles from "./site-header.module.css";
 
@@ -70,8 +71,7 @@ export default function SiteHeader({
     >
       <div className={styles.bar}>
         <Link className={styles.brand} href="/" aria-label="MarketElla home" onClick={() => setMenuOpen(false)}>
-          MarketElla
-          <small>est. 2023</small>
+          <MarketEllaWordmark />
         </Link>
         <button
           className={styles.toggle}

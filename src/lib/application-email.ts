@@ -1,12 +1,32 @@
-type ApplicationConfirmationEmail = {
-  to: string;
-  firstName: string;
-  businessName: string;
-  eventTitle: string;
-  eventDate: string;
-  applicationType: "vendor" | "food";
-  referenceCode: string;
-};
+import {
+  defaultApplicationEmailTemplate,
+  renderApplicationEmailTemplate,
+  validateApplicationEmailTemplate,
+  type ApplicationEmailDetails,
+  type ApplicationEmailTemplate,
+} from "@/lib/application-email-template";
+import { createAdminClient } from "@/lib/supabase/admin";
+
+export const APPLICATION_EMAIL_TEMPLATE_KEY = "applications.confirmation_email";
+
+export async function getApplicationEmailTemplate(): Promise<ApplicationEmailTemplate> {
+  const supabase = createAdminClient();
+  const { data, error } = await supabase
+    .from("site_content")
+    .select("content")
+    .eq("key", APPLICATION_EMAIL_TEMPLATE_KEY)
+    .maybeSingle();
+
+  if (error) throw new Error("Unable to load the application email template.", { cause: error });
+  if (!data) return defaultApplicationEmailTemplate;
+
+  const { subject, body } = data.content ?? {};
+  if (typeof subject !== "string" || typeof body !== "string" || validateApplicationEmailTemplate({ subject, body })) {
+    throw new Error("The stored application email template is invalid.");
+  }
+
+  return { subject, body };
+}
 
 function escapeHtml(value: string) {
   return value
@@ -18,7 +38,7 @@ function escapeHtml(value: string) {
 }
 
 export async function sendApplicationConfirmationEmail(
-  confirmation: ApplicationConfirmationEmail,
+  confirmation: ApplicationEmailDetails & { to: string },
 ) {
   const apiKey = process.env.RESEND_API_KEY;
   const from = process.env.APPLICATION_FROM_EMAIL;
@@ -26,6 +46,13 @@ export async function sendApplicationConfirmationEmail(
   if (!apiKey || !from) {
     return { sent: false, reason: "not_configured" as const };
   }
+
+  const template = await getApplicationEmailTemplate();
+  const { subject, body } = renderApplicationEmailTemplate(template, confirmation);
+  const paragraphs = escapeHtml(body.replace(/\r\n?/g, "\n"))
+    .split(/\n[ \t]*\n/)
+    .map((paragraph) => `<p>${paragraph.replaceAll("\n", "<br />")}</p>`)
+    .join("");
 
   const response = await fetch("https://api.resend.com/emails", {
     method: "POST",
@@ -36,18 +63,9 @@ export async function sendApplicationConfirmationEmail(
     body: JSON.stringify({
       from,
       to: [confirmation.to],
-      subject: `MarketElla application received · ${confirmation.referenceCode}`,
-      html: `
-        <div style="font-family:Arial,sans-serif;line-height:1.5;color:#050304">
-          <h1>Application received</h1>
-          <p>Hi ${escapeHtml(confirmation.firstName)},</p>
-          <p>We received the ${confirmation.applicationType === "food" ? "food vendor" : "general vendor"} application for <strong>${escapeHtml(confirmation.businessName)}</strong>.</p>
-          <p><strong>Event:</strong> ${escapeHtml(confirmation.eventTitle)}<br />
-          <strong>Date:</strong> ${escapeHtml(confirmation.eventDate)}<br />
-          <strong>Reference:</strong> ${escapeHtml(confirmation.referenceCode)}</p>
-          <p>Submitting an application does not automatically mean acceptance. The MarketElla team will review it and follow up.</p>
-        </div>
-      `,
+      subject,
+      text: body,
+      html: `<div style="font-family:Arial,sans-serif;line-height:1.5;color:#050304">${paragraphs}</div>`,
     }),
   });
 

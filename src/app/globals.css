@@ -118,8 +118,6 @@ html[data-motion-paused="true"] *::after {
 }
 
 .site-nav { align-items: center; backdrop-filter: blur(10px); background: rgba(5, 3, 4, 0.58); color: var(--cream); display: flex; justify-content: space-between; margin: -10px -14px 0; padding: 13px 14px; position: relative; z-index: 1; }
-.wordmark { align-items: baseline; display: inline-flex; font-family: var(--font-display), sans-serif; font-size: 1.38rem; font-weight: 400; gap: 1px; letter-spacing: 0; }
-.wordmark span { font-family: var(--font-display), sans-serif; font-size: 1.08em; font-style: normal; font-weight: 400; letter-spacing: 0; margin-left: 1px; transform: translateY(0.02em); }
 .nav-links { display: flex; font-family: var(--font-accent), sans-serif; font-size: 0.76rem; gap: 30px; letter-spacing: 0.06em; text-transform: uppercase; }
 .nav-links a, .nav-apply { transition: opacity 180ms ease; }
 .nav-links a:hover, .nav-apply:hover { opacity: 0.65; }
@@ -1389,7 +1387,7 @@ em { color: var(--pink); font-style: italic; }
 .owners-section {
   background: #FBD2CC;
   border-top: 3px solid rgba(255, 255, 255, 0.35);
-  color: #fff;
+  color: var(--pink);
   padding: clamp(66px, 9vw, 126px) clamp(22px, 7vw, 100px);
 }
 
@@ -1455,7 +1453,6 @@ em { color: var(--pink); font-style: italic; }
 }
 
 .owner-card span {
-  color: #fff;
   font-family: var(--font-accent), sans-serif;
   font-size: clamp(1.125rem, 1.6vw, 1.375rem);
   line-height: 1.5;
@@ -1653,6 +1650,8 @@ em { color: var(--pink); font-style: italic; }
 .merch-tile > span:last-child { font-size: 0.7rem; font-weight: 700; letter-spacing: 0.1em; margin-top: 16px; text-transform: uppercase; }
 .merch-tile b { font-size: 1rem; margin-left: 8px; }
 .site-footer { align-items: center; background: var(--band-gradient); color: #fff; display: flex; flex-wrap: wrap; font-size: 0.72rem; gap: 18px 30px; justify-content: space-between; letter-spacing: 0.04em; padding: 28px clamp(22px, 5vw, 76px); }
+.footer-brand { background: var(--cream); border-radius: 50%; display: inline-flex; padding: 4px; }
+.footer-brand:focus-visible { outline: 3px solid var(--ink); outline-offset: 4px; }
 .site-footer p { margin: 0; }
 .footer-action {
   font-family: var(--font-accent), sans-serif;
@@ -2371,16 +2370,20 @@ em { color: var(--pink); font-style: italic; }
   color: #fff;
   display: inline;
   font-family: var(--font-accent), sans-serif;
-  font-size: clamp(1rem, 1.7vw, 1.38rem);
-  line-height: 1.55;
   margin: 0;
   padding: 0;
   text-transform: lowercase;
 }
 
+.apply-location-copy h3 {
+  font-size: clamp(2rem, 3.3vw, 3.25rem);
+  line-height: 1.1;
+}
+
 .apply-location-tagline {
   font-size: clamp(0.92rem, 1.45vw, 1.14rem);
   font-weight: 900;
+  line-height: 1.55;
 }
 
 .apply-location-copy p:last-child {
@@ -3221,8 +3224,7 @@ em { color: var(--pink); font-style: italic; }
 
 .admin-shell { background: var(--blush); display: flex; min-height: 100vh; }
 .admin-sidebar { background: var(--wash-gradient); border-right: 1px solid var(--line); color: var(--plum); display: flex; flex: 0 0 235px; flex-direction: column; padding: 32px 24px; }
-.admin-brand { font-family: var(--font-display), sans-serif; font-size: 1.6rem; letter-spacing: 0; line-height: 1; }
-.admin-brand span { font-family: var(--font-display), sans-serif; font-style: normal; font-weight: 400; letter-spacing: 0; }
+.admin-brand img { background: var(--cream); border-radius: 12px; height: auto; max-width: 100%; padding: 6px 8px; width: 184px; }
 .admin-brand small { display: block; font-family: var(--font-accent), sans-serif; font-size: 0.6rem; letter-spacing: 0.08em; margin-top: 13px; text-transform: uppercase; }
 .admin-sidebar nav { display: flex; flex-direction: column; gap: 5px; margin-top: 75px; }
 .admin-sidebar nav a { border-left: 2px solid transparent; font-family: var(--font-accent), sans-serif; font-size: 0.78rem; padding: 12px 10px; }
@@ -3305,7 +3307,6 @@ em { color: var(--pink); font-style: italic; }
 .admin-login-panel .admin-brand {
   display: inline-flex;
   flex-wrap: wrap;
-  font-size: 2rem;
   margin-bottom: clamp(44px, 7vw, 66px);
 }
 
@@ -4174,7 +4175,6 @@ em { color: var(--pink); font-style: italic; }
     gap: 8px;
   }
 
-  .apply-location-copy h3,
   .apply-location-tagline {
     font-size: 0.98rem;
     line-height: 1.5;
@@ -4341,7 +4341,6 @@ em { color: var(--pink); font-style: italic; }
   }
 
   .admin-login-panel .admin-brand {
-    font-size: 1.7rem;
     margin-bottom: 44px;
   }
 

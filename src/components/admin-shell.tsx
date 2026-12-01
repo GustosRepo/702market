@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { signOutAdmin } from "@/app/admin/actions";
 import AdminSessionGuard from "@/components/admin-session-guard";
+import MarketEllaWordmark from "@/components/marketella-wordmark";
 import { requireAdmin } from "@/lib/admin-auth";
 import { getAdminSessionPolicy } from "@/lib/admin-session";
 
@@ -12,7 +13,10 @@ export default async function AdminShell({ children, title }: { children: React.
     <main className="admin-shell">
       <AdminSessionGuard idleTimeoutMs={idleTimeoutMs} />
       <aside className="admin-sidebar">
-        <Link className="admin-brand" href="/admin">Market<span>ella</span><small>Admin</small></Link>
+        <Link className="admin-brand" href="/admin">
+          <MarketEllaWordmark />
+          <small>Admin</small>
+        </Link>
         <nav aria-label="Admin navigation">
           <Link href="/admin">Dashboard</Link>
           <Link href="/admin/homepage">Homepage</Link>

@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import AccessibilityControls from "@/components/accessibility-controls";
 import { siteConfig } from "@/lib/site-config";
@@ -5,7 +6,9 @@ import { siteConfig } from "@/lib/site-config";
 export default function SiteFooter({ actionHref, actionLabel }: { actionHref?: string; actionLabel?: string }) {
   return (
     <footer className="site-footer">
-      <Link className="wordmark" href="/">Market<span>Ella</span></Link>
+      <Link className="footer-brand" href="/">
+        <Image src="/assets/brand/marketella-badge.webp" alt="MarketElla" width={104} height={104} />
+      </Link>
       <p>Las Vegas, NV</p>
       {actionHref && actionLabel ? <Link className="footer-action" href={actionHref}>{actionLabel} ↗</Link> : null}
       <div className="footer-meta">
