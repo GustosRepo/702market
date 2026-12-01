@@ -1,4 +1,5 @@
 import type { Page } from "@playwright/test";
+import { siteConfig } from "@/lib/site-config";
 import { test, expect } from "./support/test";
 
 async function openNavigation(page: Page) {
@@ -40,8 +41,8 @@ test("home navigation reaches the public pages", async ({ page }) => {
     { link: "Shop", path: "/merch", heading: /the marketella shop/i },
     { link: "Calendar", path: "/events", heading: /where to find us/i },
     { link: "FAQ", path: "/faq", heading: /comments\? questions\? concerns\?/i },
-    { link: "Podcast", path: "/podcast", heading: /702 chisme podcast/i },
   ];
+  if (siteConfig.showPodcast) pages.push({ link: "Podcast", path: "/podcast", heading: /702 chisme podcast/i });
   await page.goto("/");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("WELCOME 2 MARKETELLA");
 
@@ -90,24 +91,43 @@ test("mobile navigation supports Escape, current-page state, and closing after a
 
 test("FAQ answers can be expanded and collapsed", async ({ page }) => {
   await page.goto("/faq");
-  const question = page.locator("details").filter({ hasText: "Do I need a business license to sell with you?" });
-  const answer = question.getByText(/Every applicant must provide the business license/);
-  await expect(answer).toBeHidden();
-  await question.locator("summary").click();
-  await expect(answer).toBeVisible();
-  await question.locator("summary").click();
-  await expect(answer).toBeHidden();
+  for (const { question, answer } of [
+    { question: "Do I need a business license to sell with you?", answer: /we take care of the city’s temporary vendor fee/ },
+    { question: "Do you accept brand new businesses?", answer: "UM, ABSOLUTELY." },
+  ]) {
+    const entry = page.locator("details").filter({ hasText: question });
+    const paragraph = entry.getByText(answer);
+    await expect(paragraph).toBeHidden();
+    await entry.locator("summary").click();
+    await expect(paragraph).toBeVisible();
+    await entry.locator("summary").click();
+    await expect(paragraph).toBeHidden();
+  }
 });
 
-test("shop and podcast show published content with outbound links", async ({ page }) => {
+test("shop shows published content with outbound links", async ({ page }) => {
   await page.goto("/merch");
   const product = page.getByRole("article").filter({ hasText: "MarketElla Test Tee" });
   await expect(product).toContainText("$25");
   await expect(product.getByRole("link", { name: /Shop now/ })).toHaveAttribute("href", "https://example.test/shop/tee");
+});
 
+test("podcast shows published episodes when public", async ({ page }) => {
+  test.skip(!siteConfig.showPodcast, "The podcast is hidden from the public site.");
   await page.goto("/podcast");
   const episode = page.getByRole("article").filter({ hasText: "Inside the Night Market" });
   await expect(episode.getByRole("link", { name: "listen now" })).toHaveAttribute("href", "https://example.test/podcast/1");
+});
+
+test("the hidden podcast is absent from navigation and the sitemap", async ({ page, request }) => {
+  test.skip(siteConfig.showPodcast, "The podcast is visible on the public site.");
+  await page.goto("/");
+  await openNavigation(page);
+  await expect(page.getByRole("navigation").getByRole("link", { name: "Podcast", exact: true })).toHaveCount(0);
+  const sitemap = await request.get("/sitemap.xml");
+  expect(sitemap.ok()).toBe(true);
+  expect(await sitemap.text()).not.toContain("/podcast</loc>");
+  expect((await request.get("/podcast")).status()).toBe(404);
 });
 
 test("privacy and terms link to each other", async ({ page }) => {

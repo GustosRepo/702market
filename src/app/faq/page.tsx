@@ -19,8 +19,9 @@ const questions = [
   {
     question: "Do I need a business license to sell with you?",
     answer: [
-      "Yes. Every applicant must provide the business license requested in the application. Food vendors must also provide current health department numbers and permits for their setup.",
-      "We carry event-level coverage, but that does not replace the permits, licenses, or insurance your own business may be legally required to maintain.",
+      "Nope! We know not everyone has the correct city licensing, so we take care of the city’s temporary vendor fee for you. One less thing to stress about, right?",
+      "However, if you’re a cottage food vendor, tarot reader, food truck, food tent, or a business that requires specialty licensing, you will need to have the proper licenses and permits.",
+      "Not sure what you need? Just ask us! We’d rather help you figure it out than have you stressing over paperwork.",
     ],
   },
   {
@@ -34,7 +35,10 @@ const questions = [
   {
     question: "Do you accept brand new businesses?",
     answer: [
-      "Yes. You do not need 10K followers, a perfect booth, or three years in business. Show us what you are building. You do need a business social page and the required license documents before submitting.",
+      "UM, ABSOLUTELY.",
+      "Zero market experience? Just launched your business Instagram? Packing orders out of your bedroom? We love that for you.",
+      "You don’t need thousands of followers, a fancy setup, or years of experience to apply with us. We started as small business vendors ourselves, so trust us, we get it.",
+      "Everyone starts somewhere, and we’d love for Marketella to be part of your story. So stop overthinking it and submit that application already.",
     ],
   },
   {

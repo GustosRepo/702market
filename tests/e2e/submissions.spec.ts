@@ -1,4 +1,5 @@
 import type { Page } from "@playwright/test";
+import { siteConfig } from "@/lib/site-config";
 import { test, expect, fixtureURL } from "./support/test";
 
 async function fillContact(page: Page, email: string) {
@@ -53,6 +54,7 @@ test("contact form preserves input after a backend failure and can retry", async
 
 for (const type of ["podcast_story", "podcast_chisme"] as const) {
   test(`${type} is saved with the correct submission type`, async ({ page, request, email }) => {
+    test.skip(!siteConfig.showPodcast, "The podcast is hidden from the public site.");
     await page.goto("/podcast");
     const buttonName = type === "podcast_story" ? "Tell us your story" : "Drop 702 chisme";
     const form = page.locator("form").filter({ has: page.getByRole("button", { name: buttonName, exact: true }) });

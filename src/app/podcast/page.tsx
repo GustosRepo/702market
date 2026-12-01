@@ -1,3 +1,4 @@
+import { notFound } from "next/navigation";
 import ContactFormSection from "@/components/contact-form-section";
 import MarqueeBand from "@/components/marquee-band";
 import SiteFooter from "@/components/site-footer";
@@ -12,6 +13,8 @@ export const metadata = {
 };
 
 export default async function PodcastPage() {
+  if (!siteConfig.showPodcast) notFound();
+
   const episodes = await getPodcastEpisodes();
 
   return (

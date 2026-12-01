@@ -7,5 +7,5 @@ export const siteNavLinks = [
   { href: "/events", label: "Calendar" },
   { href: "/faq", label: "FAQ" },
   { href: siteConfig.socials.linktree, label: "Link Tree" },
-  { href: "/podcast", label: "Podcast" },
+  ...(siteConfig.showPodcast ? [{ href: "/podcast", label: "Podcast" }] : []),
 ];

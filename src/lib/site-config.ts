@@ -3,6 +3,7 @@ export const siteConfig = {
   legalName: "MarketElla LV LLC",
   email: "hello@702market.com",
   url: (process.env.NEXT_PUBLIC_SITE_URL || "https://702marketweb.vercel.app").replace(/\/+$/, ""),
+  showPodcast: false,
   socials: {
     instagram: "https://instagram.com/702market_",
     tiktok: "https://tiktok.com/@702_market",

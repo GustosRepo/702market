@@ -24,7 +24,7 @@
 .brand {
   display: block;
   min-width: 0;
-  width: 168px;
+  width: 184px;
 }
 .brand img {
   display: block;
@@ -61,7 +61,7 @@
 @media (max-width: 1100px) {
   .header { display: block; }
   .bar { gap: 12px; width: 100%; }
-  .brand { width: clamp(128px, 33vw, 168px); }
+  .brand { width: clamp(140px, 36vw, 184px); }
   .toggle {
     align-items: center;
     background: transparent;

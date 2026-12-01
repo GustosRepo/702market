@@ -1,4 +1,5 @@
 import type { Locator } from "@playwright/test";
+import { siteConfig } from "@/lib/site-config";
 import { test, expect } from "./support/test";
 
 async function checkContinuousLoop(band: Locator) {
@@ -42,7 +43,7 @@ async function checkContinuousLoop(band: Locator) {
 
 test("contact banners repeat continuously on every page that uses them", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "no-preference" });
-  for (const path of ["/", "/about", "/events", "/merch", "/podcast", "/contact", "/apply"]) {
+  for (const path of ["/", "/about", "/events", "/merch", "/contact", "/apply", ...(siteConfig.showPodcast ? ["/podcast"] : [])]) {
     await page.goto(path);
     await page.evaluate(() => document.fonts.ready);
     await checkContinuousLoop(page.locator(".marquee-contact"));
@@ -67,7 +68,7 @@ test("Apply hero keeps evenly spaced text across resizing and very wide screens"
 test("wide-screen contact and hero banners never run out of text", async ({ page }) => {
   await page.setViewportSize({ width: 3840, height: 1080 });
   await page.emulateMedia({ reducedMotion: "no-preference" });
-  for (const path of ["/contact", "/apply", "/faq", "/podcast"]) {
+  for (const path of ["/contact", "/apply", "/faq", ...(siteConfig.showPodcast ? ["/podcast"] : [])]) {
     await page.goto(path);
     await page.evaluate(() => document.fonts.ready);
     for (const band of await page.locator(".marquee-band").all()) {
