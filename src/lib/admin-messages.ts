@@ -14,8 +14,8 @@ export type AdminMessage = {
   submittedAt: string;
 };
 
-export const getAdminMessages = cache(async (includeArchived = false): Promise<AdminMessage[]> => {
-  if (!hasSupabaseAdminEnv()) return [];
+export const getAdminMessages = cache(async (includeArchived = false): Promise<AdminMessage[] | null> => {
+  if (!hasSupabaseAdminEnv()) return null;
 
   const supabase = createAdminClient();
   let query = supabase
@@ -27,7 +27,7 @@ export const getAdminMessages = cache(async (includeArchived = false): Promise<A
   const { data, error } = await query;
   if (error) {
     console.error("Unable to load messages", error);
-    return [];
+    return null;
   }
 
   return (data || []).map((row) => ({

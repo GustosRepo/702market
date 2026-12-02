@@ -27,7 +27,7 @@ test("contact form validates required fields before submitting", async ({ page, 
   ]);
 });
 
-test("contact form displays server validation and allows correction", async ({ page, email }) => {
+test("contact form displays server validation and allows correction", async ({ page, request, email }) => {
   await page.goto("/contact");
   await fillContact(page, email);
   await page.getByLabel("Message", { exact: false }).fill("x".repeat(5001));
@@ -36,6 +36,8 @@ test("contact form displays server validation and allows correction", async ({ p
   await page.getByLabel("Message", { exact: false }).fill("A shorter message.");
   await page.getByRole("button", { name: "Submit", exact: true }).click();
   await expect(page.getByRole("status")).toContainText("Message sent.");
+  const state = await (await request.get(`${fixtureURL}/__test/state`)).json();
+  expect(state.contact_submissions).toContainEqual(expect.objectContaining({ email, newsletter_opt_in: false }));
 });
 
 test("contact form preserves input after a backend failure and can retry", async ({ page, request, email }) => {

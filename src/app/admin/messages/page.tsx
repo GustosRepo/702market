@@ -21,7 +21,9 @@ export default async function AdminMessagesPage({
         <Link className={!includeArchived ? "filter-active" : ""} href="/admin/messages">Inbox</Link>
         <Link className={includeArchived ? "filter-active" : ""} href="/admin/messages?archive=all">All</Link>
       </section>
-      {messages.length ? (
+      {messages === null ? (
+        <p role="alert">Messages could not be loaded. Check the database connection and inbox setup.</p>
+      ) : messages.length ? (
         <div className="admin-message-list">
           {messages.map((message) => (
             <article className={message.status === "new" ? "is-new" : ""} key={message.id}>
