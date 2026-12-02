@@ -17,7 +17,12 @@ export function getAdminSessionPolicy() {
 }
 
 function getSigningSecret() {
-  return process.env.ADMIN_SESSION_SECRET || process.env.SUPABASE_SERVICE_ROLE_KEY || "";
+  return (
+    process.env.ADMIN_SESSION_SECRET ||
+    process.env.SUPABASE_SERVICE_ROLE_KEY ||
+    process.env.SUPABASE_SECRET_KEY ||
+    ""
+  );
 }
 
 export function hasAdminSessionSecret() {

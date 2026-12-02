@@ -2,20 +2,20 @@
 
 The admin uses Supabase Auth plus a server-side email allowlist. Access is
 checked in the Next.js proxy for early redirects and checked again inside every
-admin page/action before service-role database access. The service-role key
-must never use a `NEXT_PUBLIC_` prefix.
+admin page/action before privileged database access. Supabase secret keys
+belong in server-side environment variables.
 
 ## Required production setup
 
 - Set `ADMIN_EMAILS` to the exact lowercase email addresses allowed into admin.
-- Set `ADMIN_SESSION_SECRET` to at least 32 random characters. Generate one with `openssl rand -base64 48`.
+- Set `ADMIN_SESSION_SECRET` to at least 32 random characters to sign admin sessions independently of Supabase API key rotation. Generate one with `openssl rand -base64 48`. When omitted, the app uses `SUPABASE_SERVICE_ROLE_KEY` or `SUPABASE_SECRET_KEY` for signing, in that order, and still requires at least 32 characters.
 - Keep the default 30-minute idle timeout and 12-hour absolute limit, or configure `ADMIN_IDLE_TIMEOUT_MINUTES` and `ADMIN_MAX_SESSION_HOURS`.
 - Create those users manually in Supabase Auth; do not expose a public sign-up flow.
 - Disable public user sign-ups in Supabase Auth settings.
 - Require email confirmation and use long, unique passwords for admin accounts.
 - Enable MFA in Supabase and enroll each owner/admin account before launch.
 - Keep leaked-password protection and Supabase Auth rate limits enabled.
-- Store `SUPABASE_SERVICE_ROLE_KEY` only in server-side deployment secrets.
+- The Vercel Marketplace integration supplies `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, and `SUPABASE_SECRET_KEY`. For existing deployments, the app also accepts `SUPABASE_SERVICE_ROLE_KEY` as a fallback for server-side Supabase requests.
 - Use HTTPS in production and rotate credentials immediately after suspected exposure.
 - Remove former staff from both `ADMIN_EMAILS` and Supabase Auth, then revoke their sessions.
 
