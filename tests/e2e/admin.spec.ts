@@ -1,4 +1,5 @@
-import { test, expect } from "./support/test";
+import { renderApplicationEmailTemplate } from "../../src/lib/application-email-template";
+import { test, expect, fixtureURL } from "./support/test";
 
 test("admin event locations use a dropdown and preserve other existing venues", async ({ page }) => {
   await page.goto("/admin/login");
@@ -19,8 +20,19 @@ test("admin event locations use a dropdown and preserve other existing venues", 
   await expect(page.getByLabel("Other location name", { exact: true })).toHaveValue("Arts District Courtyard");
 });
 
-test("admins can personalize and save the application confirmation email", async ({ page, isMobile }) => {
+test("admins edit only the confirmation message and applicant details are added automatically", async ({ page, request, isMobile }) => {
   test.skip(isMobile, "This test edits a template shared across devices.");
+  const key = "applications.confirmation_email";
+  const subject = "Thanks for applying · {{referenceCode}}";
+  const seeded = await request.post(`${fixtureURL}/rest/v1/site_content`, {
+    data: {
+      key,
+      active: false,
+      content: { subject, body: "Hi {{firstName}},\n\nWe will follow up about {{eventTitle}} soon." },
+    },
+  });
+  expect(seeded.ok()).toBe(true);
+
   await page.goto("/admin/login");
   await page.getByLabel("Email", { exact: true }).fill("admin@example.test");
   await page.getByLabel("Password", { exact: true }).fill("e2e-valid-admin-password");
@@ -29,26 +41,38 @@ test("admins can personalize and save the application confirmation email", async
   await page.getByRole("navigation", { name: "Admin navigation" }).getByRole("link", { name: "Applications", exact: true }).click();
   await page.getByRole("link", { name: "Confirmation email", exact: true }).click();
 
-  const subject = page.getByRole("textbox", { name: "Subject", exact: true });
   const message = page.getByRole("textbox", { name: "Message", exact: true });
   const save = page.getByRole("button", { name: "Save confirmation email" });
-  await expect(subject).toHaveValue("MarketElla application received · {{referenceCode}}");
-  await subject.fill("See you at {{eventTitle}}, {{firstName}}!");
-  await message.fill("Thanks, {{firstNme}}!");
+  await expect(page.getByRole("main").getByRole("textbox")).toHaveCount(1);
+  await expect(page.getByText("Personalization placeholders", { exact: true })).toHaveCount(0);
+  await expect(page.getByText("Preview with sample details", { exact: true })).toHaveCount(0);
+  await expect(message).toHaveValue("We will follow up about the event soon.");
+  await message.fill("   ");
   await save.click();
-  await expect(page.getByRole("main").getByRole("alert")).toContainText("{{firstNme}}");
-  await expect(message).toHaveValue("Thanks, {{firstNme}}!");
+  await expect(page.getByRole("main").getByRole("alert")).toHaveText("Enter a message.");
 
-  const editedMessage = "Thanks, {{firstName}}!\n\nApplication reference: {{referenceCode}}";
+  const editedMessage = "Thank you for applying!\n\nWe’ll follow up after we review your application.";
   await message.fill(editedMessage);
-  await page.getByText("Preview with sample details", { exact: true }).click();
-  await expect(page.getByText("See you at Summer Market, Taylor!")).toBeVisible();
-  await expect(page.getByText(/Application reference: MKT-SAMPLE-1234/)).toBeVisible();
   await save.click();
   await expect(page.getByRole("status")).toContainText("Saved.");
   await page.reload();
-  await expect(subject).toHaveValue("See you at {{eventTitle}}, {{firstName}}!");
   await expect(message).toHaveValue(editedMessage);
+
+  const stored = await request.get(`${fixtureURL}/rest/v1/site_content`, { params: { key: `eq.${key}` } });
+  expect(stored.ok()).toBe(true);
+  const [row] = await stored.json();
+  expect(row.content).toEqual({ subject, message: editedMessage });
+  const email = renderApplicationEmailTemplate(row.content, {
+    firstName: "Sam",
+    businessName: "Desert Snacks",
+    eventTitle: "Summer Market",
+    eventDate: "2027-06-05",
+    applicationType: "food",
+    referenceCode: "MKT-TEST-1234",
+  });
+  expect(email.subject).toBe("Thanks for applying · MKT-TEST-1234");
+  expect(email.body).toContain("Hi Sam,\n\nWe received the food vendor application for Desert Snacks.");
+  expect(email.body).toContain(`Event: Summer Market\nDate: 2027-06-05\nReference: MKT-TEST-1234\n\n${editedMessage}`);
 });
 
 test("staff can open the admin guide and jump to a workflow", async ({ page }) => {

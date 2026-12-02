@@ -67,9 +67,8 @@ export default function AdminGuidePage() {
         <section id="confirmation-email" aria-labelledby="guide-confirmation-email">
           <h2 id="guide-confirmation-email">Confirmation email</h2>
           <ol>
-            <li>Go to <Link href="/admin/applications/confirmation-email">Applications → Confirmation email</Link>. Edit the <strong>Subject</strong> and <strong>Message</strong> that go out after someone submits a new general or food vendor application.</li>
-            <li>Open <strong>Personalization placeholders</strong> for fields you can insert. For example, <code>{"{{firstName}}"}</code> inserts the applicant’s first name and <code>{"{{referenceCode}}"}</code> inserts their reference number.</li>
-            <li>Open <strong>Preview with sample details</strong> to proofread the message, then click <strong>Save confirmation email</strong>. The saved template applies to future submissions.</li>
+            <li>Go to <Link href="/admin/applications/confirmation-email">Applications → Confirmation email</Link> and edit the <strong>Message</strong>.</li>
+            <li>Click <strong>Save confirmation email</strong> to use your message for future general and food vendor submissions. The email adds each applicant’s greeting, event details, and reference number automatically.</li>
           </ol>
           <p>The confirmation tells vendors their application was received. If the Dashboard says <strong>Application emails are off</strong>, contact the website manager. Submissions still appear under Applications.</p>
         </section>

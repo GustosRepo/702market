@@ -1,7 +1,7 @@
 import {
   defaultApplicationEmailTemplate,
+  parseApplicationEmailTemplate,
   renderApplicationEmailTemplate,
-  validateApplicationEmailTemplate,
   type ApplicationEmailDetails,
   type ApplicationEmailTemplate,
 } from "@/lib/application-email-template";
@@ -20,12 +20,9 @@ export async function getApplicationEmailTemplate(): Promise<ApplicationEmailTem
   if (error) throw new Error("Unable to load the application email template.", { cause: error });
   if (!data) return defaultApplicationEmailTemplate;
 
-  const { subject, body } = data.content ?? {};
-  if (typeof subject !== "string" || typeof body !== "string" || validateApplicationEmailTemplate({ subject, body })) {
-    throw new Error("The stored application email template is invalid.");
-  }
-
-  return { subject, body };
+  const template = parseApplicationEmailTemplate(data.content);
+  if (!template) throw new Error("The stored application email template is invalid.");
+  return template;
 }
 
 function escapeHtml(value: string) {

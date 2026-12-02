@@ -2,8 +2,8 @@
 
 import { revalidatePath } from "next/cache";
 import { requireAdmin } from "@/lib/admin-auth";
-import { APPLICATION_EMAIL_TEMPLATE_KEY } from "@/lib/application-email";
-import { validateApplicationEmailTemplate } from "@/lib/application-email-template";
+import { APPLICATION_EMAIL_TEMPLATE_KEY, getApplicationEmailTemplate } from "@/lib/application-email";
+import { validateApplicationEmailMessage } from "@/lib/application-email-template";
 import { createAdminClient } from "@/lib/supabase/admin";
 
 export type SaveConfirmationEmailState = {
@@ -17,20 +17,17 @@ export async function saveConfirmationEmail(
 ): Promise<SaveConfirmationEmailState> {
   await requireAdmin();
 
-  const subject = formData.get("subject");
-  const body = formData.get("body");
-  const template = {
-    subject: typeof subject === "string" ? subject.trim() : "",
-    body: typeof body === "string" ? body.trim() : "",
-  };
-  const validationError = validateApplicationEmailTemplate(template);
+  const value = formData.get("message");
+  const message = typeof value === "string" ? value.replace(/\r\n?/g, "\n").trim() : "";
+  const validationError = validateApplicationEmailMessage(message);
   if (validationError) return { status: "error", message: validationError };
 
   try {
+    const { subject } = await getApplicationEmailTemplate();
     const supabase = createAdminClient();
     const { error } = await supabase.from("site_content").upsert({
       key: APPLICATION_EMAIL_TEMPLATE_KEY,
-      content: template,
+      content: { subject, message },
       // Keep this row out of the public policy for active site content.
       active: false,
       updated_at: new Date().toISOString(),

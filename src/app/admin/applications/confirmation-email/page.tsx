@@ -1,6 +1,7 @@
 import Link from "next/link";
 import AdminShell from "@/components/admin-shell";
 import { requireAdmin } from "@/lib/admin-auth";
+import { getEditableApplicationEmailMessage } from "@/lib/application-email-template";
 import { getApplicationEmailTemplate } from "@/lib/application-email";
 import ConfirmationEmailForm from "./ConfirmationEmailForm";
 
@@ -17,7 +18,7 @@ export default async function ConfirmationEmailPage() {
   return (
     <AdminShell title="Confirmation email">
       <div className="admin-toolbar">
-        <p>Edit the automatic email sent after a general or food vendor submits an application.</p>
+        <p>Edit the message sent to vendors after they apply. The subject, greeting, and application details are added automatically.</p>
         <Link className="button button-dark" href="/admin/applications">Back to applications</Link>
       </div>
       {!emailConfigured ? (
@@ -25,7 +26,7 @@ export default async function ConfirmationEmailPage() {
           <p>You can save your wording now. Sending starts once the Resend API key and verified sender address are configured.</p>
         </div>
       ) : null}
-      {template ? <ConfirmationEmailForm template={template} /> : (
+      {template ? <ConfirmationEmailForm initialMessage={getEditableApplicationEmailMessage(template)} /> : (
         <p role="alert">Could not load the confirmation email. Reload this page to try again.</p>
       )}
     </AdminShell>

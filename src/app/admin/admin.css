@@ -182,8 +182,7 @@
   accent-color: #ff167d;
 }
 
-.admin-shell .confirmation-email-form :is(input[name="subject"], textarea[name="body"]),
-.admin-shell .confirmation-email-preview {
+.admin-shell .confirmation-email-form textarea {
   font-family: system-ui, sans-serif;
 }
 
