@@ -117,7 +117,10 @@ export default async function Home() {
               <div className="press-card-body">
                 <p className="press-card-outlet">{link.name}</p>
                 <h3 className="press-card-title">{link.title}</h3>
-                <span className="press-card-cta">{link.cta} <span aria-hidden="true">↗</span></span>
+                <span className="press-card-cta">
+                  {link.cta}
+                  {link.type !== "Podcast" && <span aria-hidden="true">↗</span>}
+                </span>
               </div>
             </a>
           ))}

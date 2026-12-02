@@ -103,6 +103,7 @@
   .header { --edge-gap: 12px; }
   .hero { margin: 0 calc(var(--edge-gap) - 18px); }
   .page { margin-top: 18px; }
+  .brand { width: clamp(148px, 44vw, 184px); }
 }
 
 @media (prefers-reduced-motion: reduce) {
