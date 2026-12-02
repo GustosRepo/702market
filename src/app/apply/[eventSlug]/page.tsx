@@ -1,6 +1,5 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { events } from "@/data/events";
 import { getEventBySlug, isApplicationTypeOpen } from "@/lib/events";
 import SiteHeader from "@/components/site-header";
 import SiteFooter from "@/components/site-footer";
@@ -8,10 +7,6 @@ import SiteFooter from "@/components/site-footer";
 type ApplicationPageProps = {
   params: Promise<{ eventSlug: string }>;
 };
-
-export function generateStaticParams() {
-  return events.map((event) => ({ eventSlug: event.slug }));
-}
 
 export async function generateMetadata({ params }: ApplicationPageProps) {
   const { eventSlug } = await params;

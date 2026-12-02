@@ -1,6 +1,5 @@
 import { test, expect } from "./support/test";
 import { openEvent } from "./support/data.mjs";
-import { events as fallbackEvents } from "../../src/data/events";
 import { countdownUnits, eventTimestamp, getCountdownEvents } from "../../src/lib/event-countdown";
 
 // Visitors in other timezones must still count down to the Las Vegas start.
@@ -11,7 +10,17 @@ test("event timing respects daylight saving, ordering, statuses, and overnight m
   expect(eventTimestamp("2027-01-10", "16:00")).toBe(Date.parse("2027-01-11T00:00:00Z"));
   expect(eventTimestamp("2027-03-14", "16:00")).toBe(Date.parse("2027-03-14T23:00:00Z"));
   expect(eventTimestamp("2027-11-07", "16:00")).toBe(Date.parse("2027-11-08T00:00:00Z"));
-  const market = { ...fallbackEvents[0], date: "2027-07-10", startTime: "20:00", endTime: "02:00" };
+  const market = {
+    title: openEvent.title,
+    slug: openEvent.slug,
+    location: openEvent.location_name,
+    date: "2027-07-10",
+    dateLabel: "July 10, 2027",
+    time: "8:00 PM - 2:00 AM",
+    startTime: "20:00",
+    endTime: "02:00",
+    status: "upcoming" as const,
+  };
   const now = Date.parse("2027-07-10T00:00:00Z");
   const candidates = getCountdownEvents([
     { ...market, slug: "later", date: "2027-07-12" },

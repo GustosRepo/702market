@@ -5,6 +5,10 @@ export type CountdownEvent = Pick<MarketEvent, "title" | "slug" | "dateLabel" | 
   endsAt: number;
 };
 
+type CountdownMarket = Pick<MarketEvent,
+  "title" | "slug" | "dateLabel" | "time" | "location" | "date" | "startTime" | "endTime" | "status"
+>;
+
 const vegasOffset = new Intl.DateTimeFormat("en-US", {
   timeZone: "America/Los_Angeles",
   timeZoneName: "longOffset",
@@ -26,7 +30,7 @@ export function eventTimestamp(date: string, time: string) {
   return timestamp;
 }
 
-export function getCountdownEvents(events: MarketEvent[], now: number): CountdownEvent[] {
+export function getCountdownEvents(events: CountdownMarket[], now: number): CountdownEvent[] {
   return events.flatMap((event) => {
     if (event.status !== "upcoming") return [];
     const startsAt = eventTimestamp(event.date, event.startTime);

@@ -1,5 +1,4 @@
 import { cache } from "react";
-import { events as fallbackEvents } from "@/data/events";
 import {
   createAdminClient,
   hasSupabaseAdminEnv,
@@ -127,33 +126,7 @@ function mapEvent(row: EventRow): AdminEvent {
 
 export const getAdminEvents = cache(async (archive: EventArchiveView = "active") => {
   if (!hasSupabaseAdminEnv()) {
-    return fallbackEvents.map((event) => ({
-      title: event.title,
-      slug: event.slug,
-      description: event.description,
-      date: event.date,
-      dateLabel: event.dateLabel,
-      startTime: "16:00",
-      endTime: "22:00",
-      location: event.location,
-      address: event.address,
-      heroImage: event.heroImage,
-      applicationOpenDate: null,
-      applicationDeadline: null,
-      applicationFee: Number(event.applicationFee.replace(/[^0-9.]/g, "")),
-      vendorCapacity: null,
-      published: true,
-      applicationsEnabled: event.applicationsEnabled,
-      generalApplicationsEnabled: event.generalApplicationsEnabled,
-      foodApplicationsEnabled: event.foodApplicationsEnabled,
-      applicationNotes: event.applicationNotes,
-      foodApplicationNotes: event.foodApplicationNotes,
-      applicationRules: event.applicationRules,
-      foodApplicationRules: event.foodApplicationRules,
-      vendorOptions: event.vendorOptions,
-      status: event.status,
-      archivedAt: null,
-    }));
+    return [];
   }
 
   const supabase = createAdminClient();

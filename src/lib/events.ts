@@ -1,11 +1,6 @@
 import { cache } from "react";
 import { defaultVendorTerms } from "@/lib/vendor-terms";
-import {
-  events as fallbackEvents,
-  type ApplicationType,
-  type EventVendorOption,
-  type MarketEvent,
-} from "@/data/events";
+import type { ApplicationType, EventVendorOption, MarketEvent } from "@/data/events";
 import { createClient } from "@/lib/supabase/server";
 
 type EventRow = {
@@ -162,7 +157,7 @@ const publicEventSelect = `
 
 export const getEvents = cache(async () => {
   if (!hasSupabaseEnv()) {
-    return fallbackEvents;
+    return [];
   }
 
   const supabase = await createClient();
@@ -175,7 +170,7 @@ export const getEvents = cache(async () => {
 
   if (error) {
     console.error("Unable to load Supabase events", error);
-    return fallbackEvents;
+    return [];
   }
 
   return data.map((event) => mapEvent(event as EventRow));
@@ -183,7 +178,7 @@ export const getEvents = cache(async () => {
 
 export const getEventBySlug = cache(async (slug: string) => {
   if (!hasSupabaseEnv()) {
-    return fallbackEvents.find((event) => event.slug === slug);
+    return undefined;
   }
 
   const supabase = await createClient();
@@ -197,7 +192,7 @@ export const getEventBySlug = cache(async (slug: string) => {
 
   if (error) {
     console.error(`Unable to load Supabase event: ${slug}`, error);
-    return fallbackEvents.find((event) => event.slug === slug);
+    return undefined;
   }
 
   return data ? mapEvent(data as EventRow) : undefined;
