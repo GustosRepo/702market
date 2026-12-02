@@ -29,14 +29,11 @@ export default async function AdminLoginPage() {
         <div className="admin-login-copy">
           <p className="eyebrow">Staff login</p>
           <h1>Welcome<br /><em>back.</em></h1>
-          <p>
-            Sign in with the Supabase Auth account assigned to this admin
-            workspace.
-          </p>
+          <p>Sign in with your MarketElla staff account.</p>
         </div>
         {!isConfigured ? (
           <p className="form-error" role="status">
-            Add Supabase env values, ADMIN_EMAILS, and ADMIN_SESSION_SECRET before signing in.
+            Admin sign-in is currently unavailable.
           </p>
         ) : null}
         <LoginForm />

@@ -51,7 +51,24 @@ test("admins can personalize and save the application confirmation email", async
   await expect(message).toHaveValue(editedMessage);
 });
 
-for (const path of ["/admin", "/admin/events", "/admin/applications", "/admin/applications/confirmation-email", "/admin/applications/export", "/admin/messages", "/admin/media", "/admin/homepage", "/admin/session"]) {
+test("staff can open the admin guide and jump to a workflow", async ({ page }) => {
+  await page.goto("/admin/login");
+  await page.getByLabel("Email", { exact: true }).fill("admin@example.test");
+  await page.getByLabel("Password", { exact: true }).fill("e2e-valid-admin-password");
+  await page.getByRole("button", { name: "Sign in", exact: true }).click();
+  await expect(page).toHaveURL("/admin");
+
+  await page.getByRole("navigation", { name: "Admin navigation" }).getByRole("link", { name: "Admin guide" }).click();
+  await expect(page).toHaveURL("/admin/guide");
+  await expect(page.getByRole("heading", { level: 1, name: "Admin guide" })).toBeVisible();
+  const topics = page.getByRole("navigation", { name: "Guide topics" });
+  await topics.getByRole("link", { name: "Confirmation email", exact: true }).click();
+  await expect(page).toHaveURL("/admin/guide#confirmation-email");
+  await page.getByRole("region", { name: "Confirmation email" }).getByRole("link", { name: /Applications.*Confirmation email/ }).click();
+  await expect(page).toHaveURL("/admin/applications/confirmation-email");
+});
+
+for (const path of ["/admin", "/admin/events", "/admin/applications", "/admin/applications/confirmation-email", "/admin/applications/export", "/admin/messages", "/admin/media", "/admin/homepage", "/admin/guide", "/admin/session"]) {
   test(`anonymous access to ${path} redirects to login`, async ({ request }) => {
     const response = await request.get(path, { maxRedirects: 0 });
     expect(response.status()).toBe(307);

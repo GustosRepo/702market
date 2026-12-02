@@ -187,6 +187,83 @@
   font-family: system-ui, sans-serif;
 }
 
+.admin-guide {
+  display: grid;
+  font-family: system-ui, sans-serif;
+  gap: 20px;
+  line-height: 1.65;
+  max-width: 52rem;
+}
+
+.admin-guide > :is(nav, section) {
+  background: var(--cream);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: clamp(18px, 4vw, 32px);
+  scroll-margin-top: 20px;
+}
+
+.admin-guide h2 {
+  font-family: var(--font-display), sans-serif;
+  font-size: clamp(1.65rem, 3vw, 2.5rem);
+  font-weight: 400;
+  line-height: 1.2;
+  margin: 0 0 16px;
+}
+
+.admin-guide h3 {
+  font-size: 1.05rem;
+  font-weight: 700;
+  margin: 20px 0 8px;
+}
+
+.admin-guide ol {
+  list-style: decimal;
+  padding-inline-start: 1.5em;
+}
+
+.admin-guide li + li {
+  margin-top: 8px;
+}
+
+.admin-guide :is(p, ol) + :is(p, ol) {
+  margin-top: 12px;
+}
+
+.admin-guide a {
+  color: #8b1741;
+  text-decoration: underline;
+  text-underline-offset: .18em;
+}
+
+.admin-guide-topics ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  list-style: none;
+  padding: 0;
+}
+
+.admin-guide-topics li + li {
+  margin-top: 0;
+}
+
+.admin-guide-topics a {
+  align-items: center;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  display: inline-flex;
+  font-family: var(--font-accent), sans-serif;
+  min-height: 44px;
+  padding: 6px 14px;
+}
+
+.admin-guide-note {
+  background: var(--blush);
+  border-radius: 8px;
+  padding: 10px 14px;
+}
+
 .admin-shell .admin-modal-close {
   border: 1px solid var(--plum);
   border-radius: 999px;

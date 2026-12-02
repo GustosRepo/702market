@@ -26,6 +26,7 @@ export default async function AdminShell({ children, title }: { children: React.
           <Link href="/admin/messages">Messages</Link>
           <Link href="/admin/merch">Merch</Link>
           <Link href="/admin/media">Media</Link>
+          <Link href="/admin/guide">Admin guide</Link>
           <Link href="/">View site ↗</Link>
         </nav>
         <p className="admin-preview-note">Signed in<br />{admin.email}</p>

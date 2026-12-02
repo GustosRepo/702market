@@ -24,25 +24,8 @@ export async function loginAdmin(
   _previousState: LoginFormState,
   formData: FormData,
 ): Promise<LoginFormState> {
-  if (!hasSupabaseEnv()) {
-    return {
-      message:
-        "Supabase is not configured yet. Add the project URL and publishable key to .env.local.",
-    };
-  }
-
-  if (getAdminEmails().length === 0) {
-    return {
-      message:
-        "No admin emails are configured. Add ADMIN_EMAILS to .env.local.",
-    };
-  }
-
-  if (!hasAdminSessionSecret()) {
-    return {
-      message:
-        "Admin session security is not configured. Add ADMIN_SESSION_SECRET to .env.local.",
-    };
+  if (!hasSupabaseEnv() || getAdminEmails().length === 0 || !hasAdminSessionSecret()) {
+    return { message: "Admin sign-in is currently unavailable." };
   }
 
   const email = readString(formData, "email").toLowerCase();
@@ -81,7 +64,7 @@ export async function loginAdmin(
 
   if (!sessionValue) {
     await supabase.auth.signOut();
-    return { message: "Admin session security is not configured." };
+    return { message: "Admin sign-in is currently unavailable." };
   }
 
   const cookieStore = await cookies();
