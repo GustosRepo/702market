@@ -10,6 +10,18 @@ async function fillContact(page: Page, email: string) {
   await page.getByLabel("Message", { exact: false }).fill("I would like to partner with the next market.");
 }
 
+async function expectContactInInbox(page: Page, email: string, optedIn: boolean) {
+  await page.goto("/admin/login");
+  await page.getByLabel("Email", { exact: true }).fill("admin@example.test");
+  await page.getByLabel("Password", { exact: true }).fill("e2e-valid-admin-password");
+  await page.getByRole("button", { name: "Sign in", exact: true }).click();
+  await expect(page).toHaveURL("/admin");
+  await page.goto("/admin/messages");
+  const message = page.getByRole("article").filter({ has: page.getByRole("link", { name: email, exact: true }) });
+  await expect(message).toBeVisible();
+  await expect(message.getByText(/newsletter opt-in/)).toHaveCount(optedIn ? 1 : 0);
+}
+
 test("contact form validates required fields before submitting", async ({ page, request, email }) => {
   await page.goto("/contact");
   await page.getByRole("button", { name: "Submit", exact: true }).click();
@@ -25,6 +37,7 @@ test("contact form validates required fields before submitting", async ({ page, 
       subject: "Market partnership", newsletter_opt_in: true,
     }),
   ]);
+  await expectContactInInbox(page, email, true);
 });
 
 test("contact form displays server validation and allows correction", async ({ page, request, email }) => {
@@ -38,6 +51,7 @@ test("contact form displays server validation and allows correction", async ({ p
   await expect(page.getByRole("status")).toContainText("Message sent.");
   const state = await (await request.get(`${fixtureURL}/__test/state`)).json();
   expect(state.contact_submissions).toContainEqual(expect.objectContaining({ email, newsletter_opt_in: false }));
+  await expectContactInInbox(page, email, false);
 });
 
 test("contact form preserves input after a backend failure and can retry", async ({ page, request, email }) => {
