@@ -26,77 +26,19 @@ export default async function AboutPage() {
       >
         <div className="story-layout">
           <div className="story-copy">
-            <p>
-              <strong>Pronounced: Market-Ella</strong>
-              <br />
-              <strong>Not Your Average Market.</strong>
-            </p>
-            <p>
-              Marketella is more than just a market. It’s a community, a family,
-              a place for the girls, the small businesses, the dreamers, and
-              anyone who loves a good time! Our story started in 2023 as 702
-              Market, created by two sisters, a family with big dreams, and a
-              whole lot of determination. Before we became market organizers,
-              we were vendors ourselves, and guess what? We still are! We know
-              what it’s like to be on the other side of the booth, hoping for a
-              good day, making connections, and putting everything you’ve got
-              into something you love.
-            </p>
-            <p>
-              What started as an idea turned into something we never imagined.
-              Three years, countless events, late nights, stressful moments,
-              happy tears, and so many amazing people later, here we are! But as
-              we grew, we realized something was missing. We wanted a name that
-              felt more like US. Something with personality, something feminine,
-              something fun, but most importantly, something that had meaning
-              behind it. And that’s how Marketella was born.
-            </p>
-            <p>
-              In Spanish, <em>ella</em> means “she” or “her.” But to us, it
-              represents so much more. She’s the dreamer, the hustler, the
-              creative one, the girl who turns her little ideas into something
-              big. She’s the woman building her own business, the mom chasing
-              her dreams, the girl finding herself, and the goddess who knows
-              she’s capable of anything.
-            </p>
-            <p>
-              But there’s an even more personal reason we chose the name. Our
-              mom’s middle name is Gabriella, and she is a huge part of why
-              we’re here today. When we first started, there were moments when
-              things got difficult, when we questioned ourselves, and when
-              giving up honestly felt easier. But our mom was always the one
-              reminding us to keep going. She believed in us even during the
-              moments we struggled to believe in ourselves. Having a piece of
-              her name in ours is our way of honoring the woman who never let
-              us forget what we were capable of.
-            </p>
-            <p>
-              So Marketella isn’t just a name. It’s a little piece of our mom,
-              our family, our journey, and every woman who’s ever had a dream
-              worth fighting for.
-            </p>
-            <p>
-              And let’s talk about the girls for a second! We wanted to create
-              something that feels like getting ready with your besties,
-              grabbing your favorite drink, shopping from amazing small
-              businesses, taking cute pictures, dancing to good music, and
-              making memories. A place where you can show up with your girls,
-              your family, your kids, or even by yourself and still feel like
-              you belong. We’re all about supporting small businesses, bringing
-              people together, celebrating different cultures, having fun with
-              our themes, and making every event feel like more than just
-              another shopping trip.
-            </p>
-            <p>
-              We’re still the same family behind 702 Market. We still have the
-              same love for our vendors and our community. We’re just growing,
-              dreaming bigger, and finally stepping into something that feels
-              completely like us.
-            </p>
-            <p>
-              Marketella isn’t just a new name. It’s our story, our personality,
-              and our next chapter. And trust us, we’re just getting started!
-            </p>
+            <p><strong>MARKETELLA is more than just a market.</strong> It’s a community, a family, and a place for small businesses, dreamers, creatives, and anyone who loves a good time.</p>
+            <p>Our story started in 2023 as <strong>702 Market</strong>, created by two sisters and a family with big dreams, a lot of determination, and a vision to build something of our own. Before we became market organizers, we were vendors ourselves, and we still are! We know what it feels like to be on the other side of the booth, hoping for a good day, making connections, and putting everything you have into something you love.</p>
+            <p>What started as an idea turned into something bigger than we ever imagined. Through countless events, late nights, stressful moments, happy tears, and so much growth, we realized it was time for our brand to grow with us.</p>
+            <p><strong>This name change is personal.</strong></p>
+            <p>Over the years, we’ve learned what it’s like being two young sisters in business. We’ve been underestimated, overlooked, called “little girls,” and not always taken seriously. But through it all, we kept showing up. We kept building. And we proved that two young women with a vision can create something real, something strong, and something worth respecting.</p>
+            <p>That’s why we wanted a name that felt more like <strong>us</strong>. Something with personality, confidence, femininity, and meaning. Something that reflects who we are and what this journey has meant to us.</p>
+            <p>To us, <strong>Ella</strong> represents <em>she, her, and goddess energy</em> , confidence, ambition, creativity, and knowing exactly who you are, even when other people try to make you feel small.</p>
+            <p><strong>MARKETELLA is a reflection of us , but what we’re building is for everyone.</strong></p>
+            <p>This has never been about excluding anyone. It’s about creating a space where everyone feels welcome , whether you come with your friends, your family, your kids, your partner, or by yourself. A place to support small businesses, discover new favorites, enjoy good food, good music, fun themes, and be part of something bigger than just shopping.</p>
+            <p>We’re still the same family behind <strong>702 Market</strong>. We still have the same love for our vendors, our community, and the experience we create. We’re just stepping into a name that feels more aligned with who we are, what we’ve built, and where we’re going.</p>
+            <p><strong>MARKETELLA isn’t just a new name.</strong></p>
+            <p>It’s our story, our personality, our growth, and our next chapter.</p>
+            <p>And trust us, we’re just getting started.</p>
           </div>
         </div>
       </section>
