@@ -42,3 +42,9 @@ belong in server-side environment variables.
 5. Confirm no service-role key appears in browser source, network responses, or the deployed client bundle.
 6. Confirm removing an email from `ADMIN_EMAILS` blocks its next request, then revoke that user's Supabase sessions.
 7. Confirm an idle session redirects to login after the configured timeout and an active session cannot exceed the absolute limit.
+
+## Public submission protection
+
+Apply `supabase/migrations/20261202010000_submission_limits.sql` to the site's Supabase project before deploying the protected forms. Contact and podcast submissions share a budget of 10 attempts per 15 minutes. Food and general vendor applications share a separate budget of 8. On Vercel the app uses the platform-provided client IP and stores a keyed hash in the database. Outside Vercel all visitors share one bucket per form category.
+
+Create a Cloudflare Turnstile widget restricted to the site's allowed hostnames. Set `NEXT_PUBLIC_TURNSTILE_SITE_KEY` and server-only `TURNSTILE_SECRET_KEY` on the deployment, then rebuild. Verify one contact message in Admin → Messages and one vendor submission in Admin → Applications after deploying. Missing database setup blocks submissions. Missing Turnstile setup also blocks vendor applications.

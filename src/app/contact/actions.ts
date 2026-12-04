@@ -1,5 +1,6 @@
 "use server";
 
+import { submissionLimitError } from "@/lib/submission-protection";
 import { createAdminClient } from "@/lib/supabase/admin";
 
 export type ContactSubmissionType = "contact" | "podcast_story" | "podcast_chisme";
@@ -21,6 +22,9 @@ export async function submitContactForm(
   if (readString(formData, "companyWebsite")) {
     return { status: "success", message: "Thanks. We got it." };
   }
+
+  const limitError = await submissionLimitError("contact");
+  if (limitError) return { status: "error", message: limitError };
 
   const firstName = readString(formData, "firstName");
   const lastName = readString(formData, "lastName");

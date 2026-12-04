@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState, useEffect, useRef, useState, type FormEvent } from "react";
+import { Turnstile, type TurnstileInstance } from "@marsidev/react-turnstile";
 import type { ApplicationType, EventVendorOption } from "@/data/events";
 import type { ApplicationFormState } from "./actions";
 import { siteConfig } from "@/lib/site-config";
@@ -40,10 +41,12 @@ export default function ApplicationFlow({
   const [step, setStep] = useState(0);
   const [state, formAction, pending] = useActionState(submitAction, initialState);
   const formRef = useRef<HTMLFormElement>(null);
+  const challengeRef = useRef<TurnstileInstance>(undefined);
   const errorRef = useRef<HTMLParagraphElement>(null);
 
   useEffect(() => {
     if (state.status === "error") {
+      challengeRef.current?.reset();
       errorRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
       errorRef.current?.focus({ preventScroll: true });
     }
@@ -202,6 +205,10 @@ export default function ApplicationFlow({
         <label className="checkbox-label"><input name="followingInstagram" type="checkbox" /> I’m following {siteConfig.name} on Instagram.</label>
         <p className="form-helper"><a href={siteConfig.socials.instagram} target="_blank" rel="noreferrer">Follow {siteConfig.name} on Instagram ↗</a></p>
         <label className="checkbox-label"><input name="rulesAcknowledged" required type="checkbox" /> I read and agree to these event rules and understand that submitting does not guarantee acceptance.</label>
+        {step === 5 && (process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY ? (
+          <Turnstile ref={challengeRef} siteKey={process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY}
+            options={{ action: "vendor_application", refreshExpired: "auto" }} />
+        ) : <p role="alert">Application verification is temporarily unavailable.</p>)}
         <p className="application-copyright">
           © 2026 MarketElla LV LLC. All rights reserved. This application and all included content are protected by copyright. No part may be copied, reproduced, or distributed without written permission from the owner.
         </p>

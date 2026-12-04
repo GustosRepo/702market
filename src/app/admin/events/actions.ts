@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireAdmin } from "@/lib/admin-auth";
 import { createSlug } from "@/lib/slugs";
+import { getMarketLocations } from "@/lib/get-market-locations";
 import { readMarketLocation } from "@/lib/market-locations";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { readImageFile, uploadAdminImage } from "@/lib/admin-image-upload";
@@ -79,7 +80,7 @@ export async function updateEvent(formData: FormData) {
     throw new Error("Event title and slug are required.");
   }
 
-  const locationName = readMarketLocation(formData);
+  const locationName = readMarketLocation(formData, await getMarketLocations());
   const generalEnabled = formData.get("generalApplicationsEnabled") === "on";
   const foodEnabled = formData.get("foodApplicationsEnabled") === "on";
   const vendorOptions = readEventVendorOptions(formData);

@@ -1,10 +1,10 @@
 "use client";
 
 import { useState } from "react";
-import { findMarketLocation, marketLocations } from "@/lib/market-locations";
+import { findMarketLocation, type MarketLocation } from "@/lib/market-locations";
 
-export default function AdminLocationField({ initialLocation = "" }: { initialLocation?: string }) {
-  const knownLocation = findMarketLocation(initialLocation);
+export default function AdminLocationField({ initialLocation = "", marketLocations }: { initialLocation?: string; marketLocations: MarketLocation[] }) {
+  const knownLocation = findMarketLocation(initialLocation, marketLocations);
   const [selection, setSelection] = useState<string>(knownLocation?.id || (initialLocation ? "other" : ""));
 
   return (

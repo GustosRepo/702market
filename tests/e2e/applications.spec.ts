@@ -2,6 +2,27 @@ import type { Page } from "@playwright/test";
 import { test, expect, fixtureURL } from "./support/test";
 import { openEvent, vendorOptions } from "./support/data.mjs";
 
+test.beforeEach(async ({ page }) => {
+  await page.route("https://challenges.cloudflare.com/turnstile/v0/api.js*", async (route) => {
+    const callback = new URL(route.request().url()).searchParams.get("onload");
+    await route.fulfill({ contentType: "application/javascript", body: `
+      window.turnstile = {
+        ready: fn => fn(),
+        render: container => {
+          const input = document.createElement("input");
+          input.type = "hidden";
+          input.name = "cf-turnstile-response";
+          input.value = "fixture-token";
+          container.appendChild(input);
+          return "fixture-widget";
+        },
+        reset() {}, remove() {}
+      };
+      window[${JSON.stringify(callback)}]?.();
+    ` });
+  });
+});
+
 const photo = {
   name: "booth.png",
   mimeType: "image/png",
@@ -171,4 +192,13 @@ test("failed uploads roll back the application and allow a retry", async ({ page
   expect(state.uploads.filter((row: { email: string }) => row.email === email)).toHaveLength(0);
   await page.getByRole("button", { name: "Submit application", exact: true }).click();
   await expect(page.getByRole("status").filter({ hasText: "Application submitted" })).toBeVisible();
+});
+
+test("vendor verification failure blocks the application", async ({ page, request, email }) => {
+  await fillApplication(page, email, "vendor", false);
+  await page.locator('[name="cf-turnstile-response"]').evaluate((input: HTMLInputElement) => { input.value = "invalid"; });
+  await page.getByRole("button", { name: "Submit application", exact: true }).click();
+  await expect(page.getByRole("main").getByRole("alert")).toContainText("complete the bot check");
+  const state = await (await request.get(`${fixtureURL}/__test/state`)).json();
+  expect(state.applications.some((row: { email: string }) => row.email === email)).toBe(false);
 });

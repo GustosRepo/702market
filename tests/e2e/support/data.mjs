@@ -1,3 +1,5 @@
+import marketLocations from "../../../src/data/market-locations.json" with { type: "json" };
+
 function dateOffset(days) {
   // Match the application's calendar day, including during UTC/Las Vegas date differences.
   const today = new Intl.DateTimeFormat("en-CA", {
@@ -90,6 +92,7 @@ export const pastEvent = {
 };
 
 export const tables = {
+  market_locations: structuredClone(marketLocations),
   events: [openEvent, closedEvent, pastEvent],
   event_vendor_options: vendorOptions.map((option) => ({ ...option, event_id: openEvent.id })),
   site_media: [

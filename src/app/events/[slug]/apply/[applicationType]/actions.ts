@@ -1,5 +1,6 @@
 "use server";
 
+import { submissionLimitError, verifyVendorChallenge } from "@/lib/submission-protection";
 import { randomUUID } from "node:crypto";
 import { createAdminClient } from "@/lib/supabase/admin";
 import type { ApplicationType } from "@/data/events";
@@ -182,10 +183,17 @@ export async function submitVendorApplication(
     return { status: "error", message: "Choose a valid application type." };
   }
 
+  const limitError = await submissionLimitError("vendor");
+  if (limitError) return { status: "error", message: limitError };
+
   const validationError = validateFields(formData, applicationType);
   if (validationError) return { status: "error", message: validationError };
 
   const supabase = createAdminClient();
+  if (!await verifyVendorChallenge(readString(formData, "cf-turnstile-response"))) {
+    return { status: "error", message: "Please complete the bot check and submit again." };
+  }
+
   const { data: event, error: eventError } = await supabase
     .from("events")
     .select("id, title, event_date, application_open_date, application_deadline, status, published, general_applications_enabled, food_applications_enabled")

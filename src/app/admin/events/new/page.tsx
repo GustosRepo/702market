@@ -1,5 +1,6 @@
 import Link from "next/link";
 import AdminShell from "@/components/admin-shell";
+import { getMarketLocations } from "@/lib/get-market-locations";
 import AdminLocationField from "@/components/admin-location-field";
 import { defaultVendorTerms } from "@/lib/vendor-terms";
 import { createEvent } from "./actions";
@@ -7,7 +8,7 @@ import EventVendorOptionsEditor from "../EventVendorOptionsEditor";
 
 export const metadata = { title: "New Event | MarketElla" };
 
-export default function NewEventPage() {
+export default async function NewEventPage() {
   return (
     <AdminShell title="New Event">
       <div className="admin-toolbar">
@@ -25,7 +26,7 @@ export default function NewEventPage() {
           <label>Event hero image<input accept="image/jpeg,image/png,image/webp,image/gif" name="heroImageFile" type="file" /></label>
           <div className="form-grid two-column">
             <label>Date<input name="eventDate" type="date" required /></label>
-            <AdminLocationField />
+            <AdminLocationField marketLocations={await getMarketLocations()} />
             <label>Start time<input name="startTime" type="time" required /></label>
             <label>End time<input name="endTime" type="time" required /></label>
           </div>

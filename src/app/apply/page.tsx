@@ -5,53 +5,28 @@ import MarqueeBand from "@/components/marquee-band";
 import SiteFooter from "@/components/site-footer";
 import SiteHeader from "@/components/site-header";
 import { getEvents, isApplicationTypeOpen } from "@/lib/events";
-import { findMarketLocation, marketLocations } from "@/lib/market-locations";
+import { findMarketLocation } from "@/lib/market-locations";
+
+import { getMarketLocations } from "@/lib/get-market-locations";
 
 export const metadata = {
   title: "Apply 2 Sell | MarketElla",
   description: "Choose a MarketElla event and apply to be a vendor.",
 };
 
-const applyLocations = [
-  {
-    id: "fergusons-downtown",
-    name: "fergusons downtown",
-    tagline: "we take over the street.",
-    description:
-      "Our biggest themed markets with 70+ small businesses and full-on experiences.",
-    image: "/assets/site/fergusons-downtown-web.webp",
-  },
-  {
-    id: "cowabunga-canyon",
-    name: "cowabunga canyon",
-    tagline: "where the whole family comes to play",
-    description:
-      "Family friendly themed markets filled with shopping, food, activities, and fun for all ages.",
-    image: "/assets/site/cowabunga-canyon-web.webp",
-  },
-  {
-    id: "container-park",
-    name: "container park",
-    tagline: "cultura meets community",
-    description:
-      "Culturally inspired markets celebrating our Latino community.",
-    image: "/assets/site/container-park-web.webp",
-  },
-];
-
 export default async function ApplyPage({ searchParams }: { searchParams: Promise<{ location?: string | string[] }> }) {
+  const [marketLocations, events] = await Promise.all([getMarketLocations(), getEvents()]);
   const locationParam = (await searchParams).location;
   const selectedLocation = typeof locationParam === "string"
     ? marketLocations.find((location) => location.id === locationParam)
     : undefined;
-  const events = await getEvents();
   const openEvents = events.filter(
     (event) =>
       isApplicationTypeOpen(event, "vendor") ||
       isApplicationTypeOpen(event, "food"),
   );
   const filteredEvents = selectedLocation
-    ? openEvents.filter((event) => findMarketLocation(event.location)?.id === selectedLocation.id)
+    ? openEvents.filter((event) => findMarketLocation(event.location, marketLocations)?.id === selectedLocation.id)
     : openEvents;
 
   return (
@@ -78,14 +53,15 @@ export default async function ApplyPage({ searchParams }: { searchParams: Promis
         </div>
       </section>
 
-      <section className="apply-locations-section" aria-labelledby="apply-locations-heading">
+      {marketLocations.length > 0 && <section className="apply-locations-section" aria-labelledby="apply-locations-heading">
         <h2 id="apply-locations-heading">our locations</h2>
         <div className="apply-location-grid">
-          {applyLocations.map((location) => (
-            <article className="apply-location-card" key={location.name}>
+          {marketLocations.map((location) => (
+            <article className="apply-location-card" key={location.id}>
               <div className="apply-location-photo">
                 <Image
                   src={location.image}
+                  unoptimized={location.image.startsWith("http")}
                   alt={`${location.name} MarketElla location.`}
                   fill
                   sizes="(max-width: 900px) min(100vw, 560px), 31vw"
@@ -102,7 +78,7 @@ export default async function ApplyPage({ searchParams }: { searchParams: Promis
             </article>
           ))}
         </div>
-      </section>
+      </section>}
 
       <section className="application-event-list" id="open-applications" aria-labelledby="open-events-heading">
         <div className="list-heading">

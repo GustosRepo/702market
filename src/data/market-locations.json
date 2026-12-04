@@ -1,0 +1,30 @@
+[
+  {
+    "id": "fergusons-downtown",
+    "name": "Fergusons Downtown",
+    "tagline": "we take over the street.",
+    "description": "Our biggest themed markets with 70+ small businesses and full-on experiences.",
+    "image": "/assets/site/fergusons-downtown-web.webp",
+    "aliases": [
+      "Ferguson's Downtown"
+    ]
+  },
+  {
+    "id": "cowabunga-canyon",
+    "name": "Cowabunga Canyon",
+    "tagline": "where the whole family comes to play",
+    "description": "Family friendly themed markets filled with shopping, food, activities, and fun for all ages.",
+    "image": "/assets/site/cowabunga-canyon-web.webp",
+    "aliases": []
+  },
+  {
+    "id": "container-park",
+    "name": "Container Park",
+    "tagline": "cultura meets community",
+    "description": "Culturally inspired markets celebrating our Latino community.",
+    "image": "/assets/site/container-park-web.webp",
+    "aliases": [
+      "Downtown Container Park"
+    ]
+  }
+]

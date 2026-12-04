@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import AdminShell from "@/components/admin-shell";
+import { getMarketLocations } from "@/lib/get-market-locations";
 import AdminLocationField from "@/components/admin-location-field";
 import { defaultVendorTerms } from "@/lib/vendor-terms";
 import { getAdminEventBySlug } from "@/lib/admin-events";
@@ -40,7 +41,7 @@ export default async function EditEventPage({ params }: EditEventPageProps) {
           <label>Replace event hero image<input accept="image/jpeg,image/png,image/webp,image/gif" name="heroImageFile" type="file" /></label>
           <div className="form-grid two-column">
             <label>Date<input name="eventDate" type="date" defaultValue={event.date} required /></label>
-            <AdminLocationField initialLocation={event.location} />
+            <AdminLocationField marketLocations={await getMarketLocations()} initialLocation={event.location} />
             <label>Start time<input name="startTime" type="time" defaultValue={event.startTime} required /></label>
             <label>End time<input name="endTime" type="time" defaultValue={event.endTime} required /></label>
           </div>

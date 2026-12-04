@@ -116,6 +116,13 @@ const server = createServer(async (request, response) => {
       return;
     }
 
+    if (url.pathname === "/rest/v1/rpc/consume_submission_attempt") {
+      return reply(response, 200, true);
+    }
+    if (url.pathname === "/siteverify") {
+      const params = new URLSearchParams(bytes.toString());
+      return reply(response, 200, { success: params.get("response") === "fixture-token", action: "vendor_application" });
+    }
     const table = url.pathname.match(/^\/rest\/v1\/([a-z_]+)$/)?.[1];
     if (table && request.method === "GET" && (table in tables || table in writes)) {
       const rows = filterRows(tables[table] || writes[table], url.searchParams);
@@ -125,11 +132,21 @@ const server = createServer(async (request, response) => {
       const single = request.headers.accept?.includes("application/vnd.pgrst.object+json");
       return reply(response, 200, single ? rows[0] || null : rows);
     }
-    if (["events", "event_vendor_options"].includes(table) && request.method === "PATCH") {
+    if (["events", "event_vendor_options", "market_locations"].includes(table) && request.method === "PATCH") {
       const rows = filterRows(tables[table], url.searchParams);
       for (const row of rows) Object.assign(row, body);
       const single = request.headers.accept?.includes("application/vnd.pgrst.object+json");
       return reply(response, 200, single ? rows[0] || null : rows);
+    }
+    if (table === "market_locations" && request.method === "POST") {
+      const location = { id: randomUUID(), aliases: [], ...body };
+      tables.market_locations.push(location);
+      return reply(response, 201, location);
+    }
+    if (table === "market_locations" && request.method === "DELETE") {
+      const removed = filterRows(tables.market_locations, url.searchParams);
+      tables.market_locations = tables.market_locations.filter((row) => !removed.includes(row));
+      return reply(response, 200, removed);
     }
     if (["site_content", "site_media"].includes(table) && request.method === "POST") {
       const rows = Array.isArray(body) ? body : [body];

@@ -120,3 +120,35 @@ test("admin login rejects an unlisted email and invalid credentials", async ({ p
   await expect(page.getByRole("button", { name: "Sign in", exact: true })).toBeEnabled();
   await expect(page).toHaveURL("/admin/login");
 });
+
+test("admins manage location cards and their photos", async ({ page, email }) => {
+  const name = `Test venue ${email.split("@")[0]}`;
+  await page.goto("/admin/login");
+  await page.getByLabel("Email", { exact: true }).fill("admin@example.test");
+  await page.getByLabel("Password", { exact: true }).fill("e2e-valid-admin-password");
+  await page.getByRole("button", { name: "Sign in", exact: true }).click();
+  await page.getByRole("link", { name: "Locations", exact: true }).click();
+  const add = page.getByRole("group", { name: "Add a location" });
+  await add.getByLabel("Name", { exact: true }).fill(name);
+  await add.getByLabel("Tagline").fill("Meet the makers");
+  await add.getByLabel("Description").fill("A neighborhood market.");
+  await add.getByLabel("Location photo").setInputFiles("public/assets/site/container-park-web.webp");
+  await add.getByRole("button", { name: "Add location" }).click();
+  const venue = page.getByRole("region", { name, exact: true });
+  const photo = await venue.getByRole("img").getAttribute("src");
+  expect(photo).toContain("/site-assets/locations/");
+  await venue.getByLabel("Tagline").fill("Shop local");
+  await venue.getByRole("button", { name: "Save changes" }).click();
+  await page.getByRole("link", { name: "View Apply 2 Sell" }).click();
+  const card = page.locator(".apply-location-card").filter({ hasText: name });
+  await expect(card).toContainText("Shop local");
+  await expect(card.getByRole("img")).toHaveAttribute("src", photo!);
+  await page.goto("/admin/events/new");
+  await expect(page.getByRole("option", { name, exact: true })).toBeAttached();
+  await page.goto("/admin/locations");
+  await venue.getByRole("button", { name: "Remove location" }).click();
+  await page.getByRole("dialog").getByRole("button", { name: "Remove location" }).click();
+  await expect(venue).toHaveCount(0);
+  await page.goto("/apply");
+  await expect(card).toHaveCount(0);
+});
