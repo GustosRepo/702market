@@ -22,6 +22,7 @@ const nextConfig: NextConfig = {
   distDir: process.env.E2E_TEST === "1" ? ".next/e2e" : ".next",
   poweredByHeader: false,
   experimental: {
+    agentUpgrade: "security",
     serverActions: {
       bodySizeLimit: "50mb",
     },
