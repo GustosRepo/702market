@@ -36,14 +36,14 @@ test("event timing respects daylight saving, ordering, statuses, and overnight m
 
 test("homepage countdown uses event details, requested colors, and a live timer", async ({ page }, testInfo) => {
   const startsAt = eventTimestamp(openEvent.event_date, openEvent.start_time);
-  await page.clock.install({ time: new Date(startsAt - 90_061_000) });
+  // Keep Date.now stable while the component mounts and its interval runs.
+  await page.clock.setFixedTime(new Date(startsAt - 90_060_000));
   await page.goto("/");
-  await page.clock.runFor(1000);
   const section = page.getByRole("region", { name: "UPCOMING MARKET", exact: true });
   await expect(section.getByRole("link", { name: openEvent.title })).toHaveAttribute("href", `/events/${openEvent.slug}`);
   await expect(section).toContainText(openEvent.location_name);
   await expect(section.locator(".countdown-number")).toHaveText(["01", "01", "01", "00"]);
-  await page.clock.runFor(1000);
+  await page.clock.setFixedTime(new Date(startsAt - 90_059_000));
   await expect(section.locator(".countdown-number")).toHaveText(["01", "01", "00", "59"]);
   await expect(section.locator(".countdown-box")).toHaveCSS("background-color", "rgb(253, 208, 204)");
   await expect(section.getByRole("timer")).toHaveCSS("color", "rgb(252, 87, 79)");
