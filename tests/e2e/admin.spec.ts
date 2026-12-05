@@ -1,3 +1,4 @@
+import { readFile } from "node:fs/promises";
 import { renderApplicationEmailTemplate } from "../../src/lib/application-email-template";
 import { test, expect, fixtureURL } from "./support/test";
 
@@ -121,7 +122,7 @@ test("admin login rejects an unlisted email and invalid credentials", async ({ p
   await expect(page).toHaveURL("/admin/login");
 });
 
-test("admins manage location cards and their photos", async ({ page, email }) => {
+test("admins manage location cards and their photos", async ({ page, request, email }) => {
   const name = `Test venue ${email.split("@")[0]}`;
   await page.goto("/admin/login");
   await page.getByLabel("Email", { exact: true }).fill("admin@example.test");
@@ -129,16 +130,31 @@ test("admins manage location cards and their photos", async ({ page, email }) =>
   await page.getByRole("button", { name: "Sign in", exact: true }).click();
   await page.getByRole("link", { name: "Locations", exact: true }).click();
   const add = page.getByRole("group", { name: "Add a location" });
-  await add.getByLabel("Name", { exact: true }).fill(name);
+  await add.getByLabel("Name (required)", { exact: true }).fill(name);
   await add.getByLabel("Tagline").fill("Meet the makers");
   await add.getByLabel("Description").fill("A neighborhood market.");
-  await add.getByLabel("Location photo").setInputFiles("public/assets/site/container-park-web.webp");
+  await add.getByLabel("Location photo").setInputFiles({ name: "broken.webp", mimeType: "image/webp", buffer: Buffer.from("invalid") });
+  await add.getByRole("button", { name: "Add location" }).click();
+  await expect(add.getByRole("alert")).toContainText("photo could not be uploaded");
+  await expect(add.getByLabel("Name (required)")).toHaveValue(name);
+  const largePhoto = Buffer.concat([await readFile("public/assets/site/container-park-web.webp"), Buffer.alloc(5 * 1024 * 1024)]);
+  await add.getByLabel("Location photo").setInputFiles({ name: "large.webp", mimeType: "image/webp", buffer: largePhoto });
   await add.getByRole("button", { name: "Add location" }).click();
   const venue = page.getByRole("region", { name, exact: true });
   const photo = await venue.getByRole("img").getAttribute("src");
   expect(photo).toContain("/site-assets/locations/");
-  await venue.getByLabel("Tagline").fill("Shop local");
+  await venue.getByLabel("Name (required)").fill("Container Park");
   await venue.getByRole("button", { name: "Save changes" }).click();
+  await expect(venue.getByRole("alert")).toContainText("already exists");
+  await venue.getByLabel("Name (required)").fill(name);
+  await venue.getByLabel("Tagline").fill("Shop local");
+  const failure = await request.post(`${fixtureURL}/__test/fail-next`, { data: { operation: "market_locations", match: { name } } });
+  expect(failure.ok()).toBe(true);
+  await venue.getByRole("button", { name: "Save changes" }).click();
+  await expect(venue.getByRole("alert")).toContainText("couldn’t confirm");
+  await expect(venue.getByLabel("Tagline")).toHaveValue("Shop local");
+  await venue.getByRole("button", { name: "Save changes" }).click();
+  await expect(venue.getByRole("status")).toHaveText("Location saved.");
   await page.getByRole("link", { name: "View Apply 2 Sell" }).click();
   const card = page.locator(".apply-location-card").filter({ hasText: name });
   await expect(card).toContainText("Shop local");
@@ -147,10 +163,47 @@ test("admins manage location cards and their photos", async ({ page, email }) =>
   await expect(page.getByRole("option", { name, exact: true })).toBeAttached();
   await page.goto("/admin/locations");
   await venue.getByRole("button", { name: "Remove location" }).click();
+  await page.getByRole("dialog").getByRole("button", { name: "Cancel" }).click();
+  await expect(venue).toBeVisible();
+  await venue.getByRole("button", { name: "Remove location" }).click();
   await page.getByRole("dialog").getByRole("button", { name: "Remove location" }).click();
   await expect(venue).toHaveCount(0);
   await page.goto("/apply");
   await expect(card).toHaveCount(0);
+});
+
+test("location form explains missing fields and rejected photos without losing the draft", async ({ page }) => {
+  await page.goto("/admin/login");
+  await page.getByLabel("Email", { exact: true }).fill("admin@example.test");
+  await page.getByLabel("Password", { exact: true }).fill("e2e-valid-admin-password");
+  await page.getByRole("button", { name: "Sign in", exact: true }).click();
+  await page.getByRole("link", { name: "Locations", exact: true }).click();
+  const form = page.getByRole("group", { name: "Add a location" });
+  const submit = form.getByRole("button", { name: "Add location" });
+  for (const [label, value] of [["Name", "Draft venue"], ["Tagline", "Meet the makers"], ["Description", "Market"]]) {
+    await submit.click();
+    await expect(form.getByLabel(label)).toBeFocused();
+    await form.getByLabel(label).fill(value);
+  }
+  const photo = form.getByLabel("Location photo");
+  await submit.click();
+  await expect(photo).toBeFocused();
+  for (const [name, mimeType, size, message] of [
+    ["empty.jpg", "image/jpeg", 0, "photo is empty"],
+    ["document.pdf", "application/pdf", 32, "JPG, PNG, WebP, or GIF"],
+    ["big.jpg", "image/jpeg", 10 * 1024 * 1024 + 1, "10 MB or less"],
+    ["big.gif", "image/gif", 4 * 1024 * 1024 + 1, "4 MB or less"],
+    ["invalid.gif", "image/gif", 32, "could not be uploaded"],
+  ] as const) {
+    await photo.setInputFiles({ name, mimeType, buffer: Buffer.alloc(size) });
+    await submit.click();
+    await expect(form.getByRole("alert")).toContainText(message);
+    await expect(form.getByLabel("Name")).toHaveValue("Draft venue");
+  }
+  await form.getByLabel("Tagline").fill("   ");
+  await photo.setInputFiles("public/assets/site/container-park-web.webp");
+  await submit.click();
+  await expect(form.getByRole("alert")).toContainText("Enter a location tagline");
 });
 
 for (const openApplications of [true, false]) {

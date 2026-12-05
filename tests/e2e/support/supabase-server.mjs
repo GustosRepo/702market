@@ -134,6 +134,10 @@ const server = createServer(async (request, response) => {
     }
     if (["events", "event_vendor_options", "market_locations"].includes(table) && request.method === "PATCH") {
       const rows = filterRows(tables[table], url.searchParams);
+      if (table === "market_locations" && shouldFail(table, body)) return reply(response, 503, { message: "Location write unavailable" });
+      if (table === "market_locations" && tables.market_locations.some((item) => !rows.includes(item) && item.name.toLowerCase() === body.name.toLowerCase())) {
+        return reply(response, 409, { code: "23505", message: "Duplicate location name" });
+      }
       for (const row of rows) Object.assign(row, body);
       const single = request.headers.accept?.includes("application/vnd.pgrst.object+json");
       return reply(response, 200, single ? rows[0] || null : rows);

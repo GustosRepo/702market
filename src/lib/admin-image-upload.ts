@@ -33,6 +33,9 @@ export async function uploadAdminImage(file: File, folder: string) {
   const cleanFolder = folder.replace(/[^a-z0-9/-]+/gi, "-");
   const originalBuffer = Buffer.from(await file.arrayBuffer());
   const preserveAnimation = file.type === "image/gif";
+  if (preserveAnimation && (await sharp(originalBuffer).metadata()).format !== "gif") {
+    throw new Error("Choose a valid GIF image.");
+  }
   const uploadBody = preserveAnimation
     ? originalBuffer
     : await sharp(originalBuffer)
