@@ -8,16 +8,16 @@ test("admin event locations use a dropdown and preserve other existing venues", 
   await page.getByRole("button", { name: "Sign in", exact: true }).click();
   await expect(page).toHaveURL("/admin");
   await page.goto("/admin/events/new");
-  const location = page.getByLabel("Location", { exact: true });
+  const location = page.getByLabel("Location (required)", { exact: true });
   await location.selectOption("cowabunga-canyon");
-  await expect(page.getByLabel("Other location name", { exact: true })).toHaveCount(0);
+  await expect(page.getByLabel("Other location name (required)", { exact: true })).toHaveCount(0);
   await location.selectOption("other");
-  await expect(page.getByLabel("Other location name", { exact: true })).toHaveAttribute("required", "");
+  await expect(page.getByLabel("Other location name (required)", { exact: true })).toHaveAttribute("required", "");
   await page.goto("/admin/events/e2e-night-market/edit");
   await expect(location).toHaveValue("fergusons-downtown");
   await page.goto("/admin/events/e2e-closed-market/edit");
   await expect(location).toHaveValue("other");
-  await expect(page.getByLabel("Other location name", { exact: true })).toHaveValue("Arts District Courtyard");
+  await expect(page.getByLabel("Other location name (required)", { exact: true })).toHaveValue("Arts District Courtyard");
 });
 
 test("admins edit only the confirmation message and applicant details are added automatically", async ({ page, request, isMobile }) => {
@@ -152,3 +152,45 @@ test("admins manage location cards and their photos", async ({ page, email }) =>
   await page.goto("/apply");
   await expect(card).toHaveCount(0);
 });
+
+for (const openApplications of [true, false]) {
+  test(`create an event with applications ${openApplications ? "open after correcting a missing option" : "closed and no options"}`, async ({ page, email }) => {
+    const slug = email.split("@")[0];
+    const title = `Neighborhood Market ${slug}`;
+    await page.goto("/admin/login");
+    await page.getByLabel("Email", { exact: true }).fill("admin@example.test");
+    await page.getByLabel("Password", { exact: true }).fill("e2e-valid-admin-password");
+    await page.getByRole("button", { name: "Sign in", exact: true }).click();
+    await expect(page).toHaveURL("/admin");
+    await page.goto("/admin/events/new");
+    await page.getByLabel("Title (required)", { exact: true }).fill(title);
+    await page.locator('textarea[name="description"]').fill("Market day");
+    await page.getByLabel("Date (required)", { exact: true }).fill("2027-06-01");
+    await page.getByLabel("Location (required)", { exact: true }).selectOption("cowabunga-canyon");
+    await page.getByLabel("Start time").fill("10:00");
+    await page.getByLabel("End time").fill("14:00");
+    await page.getByLabel("Address (required)", { exact: true }).fill("123 Market Street");
+    await page.getByLabel("Event URL slug (optional)", { exact: true }).fill(slug);
+    await page.getByLabel("Publish on the public site").uncheck();
+    if (openApplications) {
+      await page.getByRole("button", { name: "Create event" }).click();
+      await expect(page.locator("form.admin-form").getByRole("alert")).toContainText("turn off general vendor applications");
+      await expect(page.locator('[name="vendorOption:0:name"]')).toBeFocused();
+      await expect(page.getByLabel("Title (required)", { exact: true })).toHaveValue(title);
+      await page.locator('[name="vendorOption:0:name"]').fill("Maker booth");
+      await page.getByLabel("Food vendor applications open").check();
+      await page.getByRole("button", { name: "Create event" }).click();
+      await expect(page.locator('[name="foodOption:0:name"]')).toBeFocused();
+      await expect(page.locator("form.admin-form").getByRole("alert")).toContainText("turn off food vendor applications");
+      await page.getByLabel("Food vendor applications open").uncheck();
+    } else {
+      await page.getByLabel("General vendor applications open").uncheck();
+    }
+    await page.getByRole("button", { name: "Create event" }).click();
+    await expect(page).toHaveURL("/admin/events");
+    await page.goto(`/admin/events/${slug}/edit`);
+    await expect(page.getByLabel("Title (required)", { exact: true })).toHaveValue(title);
+    await expect(page.getByLabel("General vendor applications open")).toBeChecked({ checked: openApplications });
+    await expect(page.locator('[name="vendorOption:0:name"]')).toHaveValue(openApplications ? "Maker booth" : "");
+  });
+}

@@ -14,13 +14,13 @@ test("vendor agreement is editable per event, persists, and appears in the appli
   await expect(page).toHaveURL("/admin");
   try {
     await page.goto("/admin/events/new");
-    await expect(page.getByLabel("General vendor terms & agreement", { exact: true })).toHaveValue(defaultVendorTerms);
+    await expect(page.getByLabel("General vendor terms & agreement (optional)", { exact: true })).toHaveValue(defaultVendorTerms);
     await page.goto(`/admin/events/${openEvent.slug}/edit`);
-    await page.getByLabel("General vendor terms & agreement", { exact: true }).fill(editedTerms);
+    await page.getByLabel("General vendor terms & agreement (optional)", { exact: true }).fill(editedTerms);
     await page.getByRole("button", { name: "Save event" }).click();
     await expect(page).toHaveURL("/admin/events");
     await page.goto(`/admin/events/${openEvent.slug}/edit`);
-    await expect(page.getByLabel("General vendor terms & agreement", { exact: true })).toHaveValue(editedTerms);
+    await expect(page.getByLabel("General vendor terms & agreement (optional)", { exact: true })).toHaveValue(editedTerms);
     const stored = (await (await request.get(`${fixtureURL}/rest/v1/events?slug=eq.${openEvent.slug}`)).json())[0];
     expect(stored.food_application_rules).toBe(original.food_application_rules);
     await page.goto(`/events/${openEvent.slug}/apply/vendor`);

@@ -70,11 +70,20 @@ export async function createEvent(formData: FormData) {
     published: formData.get("published") === "on",
   }).select("id").single();
 
+  if (error?.code === "23505") {
+    return "That event URL is already in use. Check All events for an existing event, or enter a different slug.";
+  }
   if (error) {
     throw new Error(error.message);
   }
 
-  await saveEventVendorOptions(supabase, event.id, vendorOptions);
+  try {
+    await saveEventVendorOptions(supabase, event.id, vendorOptions);
+  } catch (error) {
+    console.error("Saving event vendor options failed", error);
+    revalidatePath("/admin/events");
+    return "The event details were saved, but the vendor options could not be saved. Open the event from All events to review its options.";
+  }
 
   revalidatePath("/");
   revalidatePath("/events");

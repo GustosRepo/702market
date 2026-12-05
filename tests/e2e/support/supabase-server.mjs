@@ -138,6 +138,22 @@ const server = createServer(async (request, response) => {
       const single = request.headers.accept?.includes("application/vnd.pgrst.object+json");
       return reply(response, 200, single ? rows[0] || null : rows);
     }
+    if (table === "events" && request.method === "POST") {
+      if (tables.events.some((event) => event.slug === body.slug)) {
+        return reply(response, 409, { code: "23505", message: "Duplicate event slug" });
+      }
+      const event = { ...body, id: randomUUID(), archived_at: null, event_vendor_options: [] };
+      tables.events.push(event);
+      return reply(response, 201, { id: event.id });
+    }
+    if (table === "event_vendor_options" && request.method === "POST") {
+      const event = tables.events.find((item) => item.id === body.event_id);
+      if (!event) return reply(response, 409, { code: "23503", message: "Unknown event" });
+      const option = { ...body, id: randomUUID() };
+      tables.event_vendor_options.push(option);
+      event.event_vendor_options.push(option);
+      return reply(response, 201, option);
+    }
     if (table === "market_locations" && request.method === "POST") {
       const location = { id: randomUUID(), aliases: [], ...body };
       tables.market_locations.push(location);
