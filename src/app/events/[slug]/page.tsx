@@ -34,13 +34,18 @@ export default async function EventDetailPage({ params }: EventPageProps) {
     <main className="page-shell event-detail-page">
       <SiteHeader backHref="/events" backLabel="All events" />
 
-      <section
-        className="event-detail-hero"
-        style={{ "--asset-image": `url(${event.heroImage})` } as React.CSSProperties}
-      >
-        <p className="eyebrow">MarketElla event</p>
-        <h1>{event.title}</h1>
-        <p className="event-detail-description">{event.description}</p>
+      <section className="calendar-event event-detail-summary">
+        <div
+          className="calendar-event-photo"
+          style={{ "--asset-image": `url(${event.heroImage})` } as React.CSSProperties}
+          role="img"
+          aria-label={`Flyer for ${event.title}`}
+        />
+        <div className="calendar-event-copy">
+          <p className="eyebrow">MarketElla event</p>
+          <h1>{event.title}</h1>
+          <p className="calendar-event-description">{event.description}</p>
+        </div>
       </section>
 
       <section className="event-info-grid" aria-label="Event information">
@@ -64,7 +69,7 @@ export default async function EventDetailPage({ params }: EventPageProps) {
       <section className="event-detail-actions">
         <div>
           <p className="eyebrow">Apply 2 sell</p>
-          <h2>bring the setup.<br /><em>bring the product.</em></h2>
+          <h2>In your small business era</h2>
         </div>
         {anyApplicationsOpen ? (
           <div className="event-application-buttons">
