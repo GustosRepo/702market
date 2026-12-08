@@ -178,6 +178,9 @@ const server = createServer(async (request, response) => {
       if (shouldFail(table, body)) {
         return reply(response, 503, { message: "Test database failure", code: "TEST_FAILURE" });
       }
+      if (table === "applications" && writes.applications.some((row) => row.submission_token === body.submission_token)) {
+        return reply(response, 409, { code: "23505", message: "Duplicate submission token" });
+      }
       const rows = (Array.isArray(body) ? body : [body]).map((row) => ({
         created_at: new Date().toISOString(), ...row, id: randomUUID(),
       }));

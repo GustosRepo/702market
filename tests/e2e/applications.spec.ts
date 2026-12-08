@@ -192,3 +192,69 @@ test("failed submission request preserves the form and allows a retry", async ({
   await page.getByRole("button", { name: "Submit application", exact: true }).click();
   await expect(page.getByRole("status")).toContainText("Taylor's Market Booth");
 });
+
+test("food uploads accept the exact size and file count limits", async ({ page, email, request }) => {
+  await fillApplication(page, email, "food", false);
+  await page.getByRole("button", { name: "Back", exact: true }).click();
+  const upload = page.getByLabel("Food and product photos (optional)", { exact: true });
+  const files = Array.from({ length: 12 }, (_, index) => ({
+    ...photo, name: `photo-${index}.png`, buffer: Buffer.alloc(index === 0 ? 4_000_000 - 11 * photo.buffer.length : photo.buffer.length),
+  }));
+  await upload.setInputFiles([...files, photo]);
+  await expect(page.getByRole("main").getByRole("alert")).toContainText("no more than 12 files");
+  await upload.setInputFiles([{ ...photo, buffer: Buffer.alloc(4_000_001) }]);
+  await expect(page.getByRole("main").getByRole("alert")).toContainText("exceed 4 MB total");
+  await upload.setInputFiles(files);
+  await next(page, "Rules and review");
+  await page.getByRole("button", { name: "Submit application", exact: true }).click();
+  await expect(page.getByRole("status")).toContainText("Application submitted");
+  const state = await (await request.get(`${fixtureURL}/__test/state`)).json();
+  const application = state.applications.find((row: { email: string }) => row.email === email);
+  const documents = state.application_images.filter((row: { application_id: string }) => row.application_id === application.id);
+  expect(documents).toHaveLength(12);
+  expect(documents.reduce((sum: number, row: { size_bytes: number }) => sum + row.size_bytes, 0)).toBe(4_000_000);
+});
+
+test("retry after a lost confirmation returns the original reference and stores a single set of files", async ({ page, request, email }) => {
+  await fillApplication(page, email, "vendor");
+  const submit = page.getByRole("button", { name: "Submit application", exact: true });
+  await page.evaluate(() => {
+    // Let the browser transmit the real multipart body, then discard the first confirmation.
+    const originalFetch = window.fetch;
+    window.fetch = async (...args) => {
+      const response = await originalFetch(...args);
+      if (new Headers(args[1]?.headers).has("next-action")) {
+        window.fetch = originalFetch;
+        await response.arrayBuffer();
+        throw new TypeError("Connection lost before confirmation");
+      }
+      return response;
+    };
+  });
+  await submit.click();
+  await expect(page.getByRole("main").getByRole("alert")).toContainText("couldn’t confirm your submission");
+  await submit.click();
+  await expect(page.getByRole("status")).toContainText("already received");
+  const state = await (await request.get(`${fixtureURL}/__test/state`)).json();
+  const applications = state.applications.filter((row: { email: string }) => row.email === email);
+  expect(applications).toHaveLength(1);
+  await expect(page.getByRole("status")).toContainText(applications[0].reference_code);
+  expect(state.uploads.filter((row: { email: string }) => row.email === email)).toHaveLength(2);
+});
+
+test("food application keeps answers through missing consent and a failed database write", async ({ page, request, email }) => {
+  await fillApplication(page, email, "food", false);
+  const consent = page.getByRole("checkbox", { name: /I read and agree/ });
+  const submit = page.getByRole("button", { name: "Submit application", exact: true });
+  await consent.uncheck();
+  await submit.click();
+  await expect(consent).toBeFocused();
+  await consent.check();
+  expect((await request.post(`${fixtureURL}/__test/fail-next`, {
+    data: { operation: "applications", match: { email } },
+  })).ok()).toBeTruthy();
+  await submit.click();
+  await expect(page.getByRole("main").getByRole("alert")).toContainText("We could not submit the application");
+  await submit.click();
+  await expect(page.getByRole("status")).toContainText("Taylor's Market Booth");
+});
