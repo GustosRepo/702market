@@ -57,7 +57,7 @@ test("home navigation reaches the public pages", async ({ page }) => {
 });
 
 test("Link Tree navigation goes directly to the official Linktree and the old page redirects", async ({ page, request }) => {
-  const linktree = "https://linktr.ee/702markets?utm_source=apple-wallet&utm_medium=qr_code&card=29656";
+  const linktree = "https://linktr.ee/MarketElla";
   await page.goto("/");
   await expect(page.locator("footer").getByRole("link", { name: "Socials", exact: true })).toHaveAttribute("href", linktree);
   await openNavigation(page);
