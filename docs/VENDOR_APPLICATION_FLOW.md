@@ -51,8 +51,7 @@ An application remains successfully submitted if email is not configured or deli
 - All document and photo uploads are optional for both general and food applications. Applicants can continue and submit with no files; provided files still follow the limits below.
 - Website, social handle, and City of Las Vegas business license number are optional. Price range and special setup requests are no longer collected.
 - Allowed types: JPG, PNG, WebP, and PDF
-- Maximum per file: 10 MB
 - Maximum files: 12
-- Maximum combined upload size: 45 MB
+- Maximum combined upload size: 4 MB
 
 Uploads live in the private `application-images` bucket. Admin detail pages create signed URLs that expire after 15 minutes.

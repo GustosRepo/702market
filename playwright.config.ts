@@ -40,8 +40,6 @@ export default defineConfig({
       timeout: 180_000,
       reuseExistingServer: false,
       env: {
-        NEXT_PUBLIC_TURNSTILE_SITE_KEY: "fixture-site",
-        TURNSTILE_SECRET_KEY: "fixture-secret",
         E2E_TEST: "1",
         NEXT_TELEMETRY_DISABLED: "1",
         NEXT_PUBLIC_SITE_URL: baseURL,

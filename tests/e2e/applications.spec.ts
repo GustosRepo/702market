@@ -2,27 +2,6 @@ import type { Page } from "@playwright/test";
 import { test, expect, fixtureURL } from "./support/test";
 import { openEvent, vendorOptions } from "./support/data.mjs";
 
-test.beforeEach(async ({ page }) => {
-  await page.route("https://challenges.cloudflare.com/turnstile/v0/api.js*", async (route) => {
-    const callback = new URL(route.request().url()).searchParams.get("onload");
-    await route.fulfill({ contentType: "application/javascript", body: `
-      window.turnstile = {
-        ready: fn => fn(),
-        render: container => {
-          const input = document.createElement("input");
-          input.type = "hidden";
-          input.name = "cf-turnstile-response";
-          input.value = "fixture-token";
-          container.appendChild(input);
-          return "fixture-widget";
-        },
-        reset() {}, remove() {}
-      };
-      window[${JSON.stringify(callback)}]?.();
-    ` });
-  });
-});
-
 const photo = {
   name: "booth.png",
   mimeType: "image/png",
@@ -163,16 +142,14 @@ test("theme fit is required on the client and server", async ({ page, email }) =
   await expect(page.getByRole("main").getByRole("alert")).toHaveText("Please complete every required field before submitting.");
 });
 
-test("unsupported uploads show a server error and can be replaced", async ({ page, email }) => {
+test("unsupported uploads can be replaced before leaving the upload step", async ({ page, email }) => {
   await fillApplication(page, email, "vendor");
   await page.getByRole("button", { name: "Back", exact: true }).click();
   await page.getByLabel("Business license upload (optional)", { exact: true }).setInputFiles({
     name: "license.txt", mimeType: "text/plain", buffer: Buffer.from("invalid document"),
   });
-  await next(page, "Rules and review");
-  await page.getByRole("button", { name: "Submit application", exact: true }).click();
+  await page.getByRole("button", { name: "Next", exact: true }).click();
   await expect(page.getByRole("main").getByRole("alert")).toHaveText("license.txt must be a JPG, PNG, WebP, or PDF.");
-  await page.getByRole("button", { name: "Back", exact: true }).click();
   await page.getByLabel("Business license upload (optional)", { exact: true }).setInputFiles(license);
   await next(page, "Rules and review");
   await page.getByRole("button", { name: "Submit application", exact: true }).click();
@@ -194,11 +171,24 @@ test("failed uploads roll back the application and allow a retry", async ({ page
   await expect(page.getByRole("status").filter({ hasText: "Application submitted" })).toBeVisible();
 });
 
-test("vendor verification failure blocks the application", async ({ page, request, email }) => {
+test("oversized combined uploads stay on the upload step and can be removed", async ({ page, email }) => {
   await fillApplication(page, email, "vendor", false);
-  await page.locator('[name="cf-turnstile-response"]').evaluate((input: HTMLInputElement) => { input.value = "invalid"; });
+  await page.getByRole("button", { name: "Back", exact: true }).click();
+  const upload = page.getByLabel("Setup, truck, tent, and booth photos (optional)", { exact: true });
+  await upload.setInputFiles(["a.png", "b.png"].map(name => ({ ...photo, name, buffer: Buffer.alloc(2_100_000) })));
+  await page.getByRole("button", { name: "Next", exact: true }).click();
+  await expect(page.getByRole("main").getByRole("alert")).toContainText("exceed 4 MB total");
+  await upload.setInputFiles([]);
+  await next(page, "Rules and review");
   await page.getByRole("button", { name: "Submit application", exact: true }).click();
-  await expect(page.getByRole("main").getByRole("alert")).toContainText("complete the bot check");
-  const state = await (await request.get(`${fixtureURL}/__test/state`)).json();
-  expect(state.applications.some((row: { email: string }) => row.email === email)).toBe(false);
+  await expect(page.getByRole("status")).toContainText("Application submitted");
+});
+
+test("failed submission request preserves the form and allows a retry", async ({ page, email }) => {
+  await fillApplication(page, email, "food");
+  await page.route(page.url(), (route) => route.fulfill({ status: 413, body: "Payload too large" }), { times: 1 });
+  await page.getByRole("button", { name: "Submit application", exact: true }).click();
+  await expect(page.getByRole("main").getByRole("alert")).toContainText("couldn’t confirm your submission");
+  await page.getByRole("button", { name: "Submit application", exact: true }).click();
+  await expect(page.getByRole("status")).toContainText("Taylor's Market Booth");
 });

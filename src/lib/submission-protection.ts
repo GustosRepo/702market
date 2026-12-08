@@ -18,23 +18,3 @@ export async function submissionLimitError(scope: "contact" | "vendor") {
   if (error || typeof data !== "boolean") return unavailable;
   return data ? null : "Too many submissions from this network. Please try again in 15 minutes.";
 }
-
-export async function verifyVendorChallenge(token: string) {
-  const secret = process.env.TURNSTILE_SECRET_KEY;
-  if (!secret || !token || token.length > 2048) return false;
-  const endpoint = process.env.E2E_TEST === "1" && process.env.NEXT_PUBLIC_SUPABASE_URL === "http://127.0.0.1:54329"
-    ? "http://127.0.0.1:54329/siteverify"
-    : "https://challenges.cloudflare.com/turnstile/v0/siteverify";
-  try {
-    const response = await fetch(endpoint, {
-      method: "POST",
-      body: new URLSearchParams({ secret, response: token }),
-      signal: AbortSignal.timeout(8000),
-    });
-    if (!response.ok) return false;
-    const result = await response.json();
-    return result.success === true && result.action === "vendor_application";
-  } catch {
-    return false;
-  }
-}

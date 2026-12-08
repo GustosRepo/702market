@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState, useEffect, useRef, useState, type FormEvent } from "react";
-import { Turnstile, type TurnstileInstance } from "@marsidev/react-turnstile";
+import { validateApplicationUploads } from "@/lib/application-uploads";
 import type { ApplicationType, EventVendorOption } from "@/data/events";
 import type { ApplicationFormState } from "./actions";
 import { siteConfig } from "@/lib/site-config";
@@ -39,14 +39,19 @@ export default function ApplicationFlow({
   submitAction,
 }: ApplicationFlowProps) {
   const [step, setStep] = useState(0);
-  const [state, formAction, pending] = useActionState(submitAction, initialState);
+  const [uploadError, setUploadError] = useState("");
+  const [state, formAction, pending] = useActionState(async (previous: ApplicationFormState, data: FormData): Promise<ApplicationFormState> => {
+    try {
+      return await submitAction(previous, data);
+    } catch {
+      return { status: "error", message: "We couldn’t confirm your submission. Keep this page open, check your connection, and try again." };
+    }
+  }, initialState);
   const formRef = useRef<HTMLFormElement>(null);
-  const challengeRef = useRef<TurnstileInstance>(undefined);
   const errorRef = useRef<HTMLParagraphElement>(null);
 
   useEffect(() => {
     if (state.status === "error") {
-      challengeRef.current?.reset();
       errorRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
       errorRef.current?.focus({ preventScroll: true });
     }
@@ -58,7 +63,12 @@ export default function ApplicationFlow({
     );
     const invalid = controls.find((control) => !control.checkValidity());
 
-    if (!invalid) return;
+    if (!invalid) {
+      if (checkUploads(event.currentTarget)) return;
+      event.preventDefault();
+      setStep(4);
+      return;
+    }
 
     event.preventDefault();
     const panel = invalid.closest<HTMLElement>("[data-application-step]");
@@ -70,7 +80,16 @@ export default function ApplicationFlow({
     });
   }
 
+  function checkUploads(form: HTMLFormElement) {
+    const files = Array.from(form.querySelectorAll<HTMLInputElement>('input[type="file"]'))
+      .flatMap((input) => Array.from(input.files || []));
+    const message = validateApplicationUploads(files);
+    setUploadError(message || "");
+    return !message;
+  }
+
   function nextStep() {
+    if (step === 4 && formRef.current && !checkUploads(formRef.current)) return;
     const panel = formRef.current?.querySelector<HTMLElement>(`[data-application-step="${step}"]`);
     const controls = Array.from(panel?.querySelectorAll<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>("input, select, textarea") || []);
     const invalid = controls.find((control) => !control.checkValidity());
@@ -182,15 +201,16 @@ export default function ApplicationFlow({
         </div>
       </fieldset>
 
-      <fieldset data-application-step="4" hidden={step !== 4}>
+      <fieldset data-application-step="4" hidden={step !== 4} onChange={() => formRef.current && checkUploads(formRef.current)}>
         <legend>Documents and photos</legend>
-        <p className="form-helper">All uploads are optional. Share any documents or photos you have available. JPG, PNG, WebP, or PDF. Maximum 10MB per file, 12 files, and 45MB total.</p>
+        <p className="form-helper">All uploads are optional. Share any documents or photos you have available. JPG, PNG, WebP, or PDF. Choose up to 12 files, 4 MB total.</p>
         <label>Business license upload (optional)<input accept="image/jpeg,image/png,image/webp,application/pdf" name="businessLicense" type="file" /></label>
         {applicationType === "food" ? <label>Health permit upload (optional)<input accept="image/jpeg,image/png,image/webp,application/pdf" name="healthPermit" type="file" /></label> : <label>Health permit, if selling sealed or prepackaged food (optional)<input accept="image/jpeg,image/png,image/webp,application/pdf" name="healthPermit" type="file" /></label>}
         {applicationType === "food" ? <label>Business logo (optional)<input accept="image/jpeg,image/png,image/webp" name="logo" type="file" /></label> : null}
         <label>Setup, truck, tent, and booth photos (optional)<input accept="image/jpeg,image/png,image/webp" multiple name="setupPhotos" type="file" /></label>
         {applicationType === "food" ? <label>Food and product photos (optional)<input accept="image/jpeg,image/png,image/webp" multiple name="productPhotos" type="file" /></label> : null}
         {applicationType === "food" ? <label>Menu file (optional)<input accept="image/jpeg,image/png,image/webp,application/pdf" name="menuFile" type="file" /></label> : null}
+        {uploadError && <p className="form-error" role="alert">{uploadError}</p>}
       </fieldset>
 
       <fieldset data-application-step="5" hidden={step !== 5}>
@@ -205,10 +225,6 @@ export default function ApplicationFlow({
         <label className="checkbox-label"><input name="followingInstagram" type="checkbox" /> I’m following {siteConfig.name} on Instagram.</label>
         <p className="form-helper"><a href={siteConfig.socials.instagram} target="_blank" rel="noreferrer">Follow {siteConfig.name} on Instagram ↗</a></p>
         <label className="checkbox-label"><input name="rulesAcknowledged" required type="checkbox" /> I read and agree to these event rules and understand that submitting does not guarantee acceptance.</label>
-        {step === 5 && (process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY ? (
-          <Turnstile ref={challengeRef} siteKey={process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY}
-            options={{ action: "vendor_application", refreshExpired: "auto" }} />
-        ) : <p role="alert">Application verification is temporarily unavailable.</p>)}
         <p className="application-copyright">
           © 2026 MarketElla LV LLC. All rights reserved. This application and all included content are protected by copyright. No part may be copied, reproduced, or distributed without written permission from the owner.
         </p>

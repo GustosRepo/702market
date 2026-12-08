@@ -119,10 +119,6 @@ const server = createServer(async (request, response) => {
     if (url.pathname === "/rest/v1/rpc/consume_submission_attempt") {
       return reply(response, 200, true);
     }
-    if (url.pathname === "/siteverify") {
-      const params = new URLSearchParams(bytes.toString());
-      return reply(response, 200, { success: params.get("response") === "fixture-token", action: "vendor_application" });
-    }
     const table = url.pathname.match(/^\/rest\/v1\/([a-z_]+)$/)?.[1];
     if (table && request.method === "GET" && (table in tables || table in writes)) {
       const rows = filterRows(tables[table] || writes[table], url.searchParams);

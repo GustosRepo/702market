@@ -1,6 +1,7 @@
 "use server";
 
-import { submissionLimitError, verifyVendorChallenge } from "@/lib/submission-protection";
+import { submissionLimitError } from "@/lib/submission-protection";
+import { validateApplicationUploads } from "@/lib/application-uploads";
 import { randomUUID } from "node:crypto";
 import { createAdminClient } from "@/lib/supabase/admin";
 import type { ApplicationType } from "@/data/events";
@@ -14,16 +15,6 @@ export type ApplicationFormState = {
 };
 
 const APPLICATION_BUCKET = "application-images";
-const MAX_FILE_SIZE = 10 * 1024 * 1024;
-const MAX_TOTAL_FILE_SIZE = 45 * 1024 * 1024;
-const MAX_FILES = 12;
-const ALLOWED_FILE_TYPES = new Set([
-  "image/jpeg",
-  "image/png",
-  "image/webp",
-  "application/pdf",
-]);
-
 function readString(formData: FormData, key: string) {
   const value = formData.get(key);
   return typeof value === "string" ? value.trim() : "";
@@ -57,24 +48,6 @@ function losAngelesDate() {
 
 function referenceCode() {
   return `MKT-${Date.now().toString(36).slice(-6)}-${randomUUID().slice(0, 4)}`.toUpperCase();
-}
-
-function validateFiles(files: File[]) {
-  if (files.length > MAX_FILES) return "Please upload no more than 12 files.";
-  if (files.reduce((total, file) => total + file.size, 0) > MAX_TOTAL_FILE_SIZE) {
-    return "Please keep all uploads together under 45MB.";
-  }
-
-  for (const file of files) {
-    if (!ALLOWED_FILE_TYPES.has(file.type)) {
-      return `${file.name} must be a JPG, PNG, WebP, or PDF.`;
-    }
-    if (file.size > MAX_FILE_SIZE) {
-      return `${file.name} must be 10MB or smaller.`;
-    }
-  }
-
-  return null;
 }
 
 function validateFields(formData: FormData, applicationType: ApplicationType) {
@@ -118,7 +91,7 @@ function validateFields(formData: FormData, applicationType: ApplicationType) {
     ...readFiles(formData, "menuFile"),
   ];
 
-  return validateFiles(allFiles);
+  return validateApplicationUploads(allFiles);
 }
 
 async function uploadApplicationFiles(
@@ -190,10 +163,6 @@ export async function submitVendorApplication(
   if (validationError) return { status: "error", message: validationError };
 
   const supabase = createAdminClient();
-  if (!await verifyVendorChallenge(readString(formData, "cf-turnstile-response"))) {
-    return { status: "error", message: "Please complete the bot check and submit again." };
-  }
-
   const { data: event, error: eventError } = await supabase
     .from("events")
     .select("id, title, event_date, application_open_date, application_deadline, status, published, general_applications_enabled, food_applications_enabled")
