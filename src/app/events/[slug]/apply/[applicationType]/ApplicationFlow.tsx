@@ -7,7 +7,7 @@ import type { ApplicationFormState } from "./actions";
 import { siteConfig } from "@/lib/site-config";
 
 const categories = ["Vintage", "Clothing", "Jewelry", "Art", "Collectibles", "Handmade", "Beauty", "Accessories", "Prepackaged Food", "Other"];
-const steps = ["Event", "You", "Business", "Space", "Uploads", "Rules"];
+const steps = ["Pricing", "You", "Business", "Uploads", "Rules"];
 
 type ApplicationFlowProps = {
   applicationType: ApplicationType;
@@ -66,7 +66,7 @@ export default function ApplicationFlow({
     if (!invalid) {
       if (checkUploads(event.currentTarget)) return;
       event.preventDefault();
-      setStep(4);
+      setStep(3);
       return;
     }
 
@@ -89,7 +89,7 @@ export default function ApplicationFlow({
   }
 
   function nextStep() {
-    if (step === 4 && formRef.current && !checkUploads(formRef.current)) return;
+    if (step === 3 && formRef.current && !checkUploads(formRef.current)) return;
     const panel = formRef.current?.querySelector<HTMLElement>(`[data-application-step="${step}"]`);
     const controls = Array.from(panel?.querySelectorAll<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>("input, select, textarea") || []);
     const invalid = controls.find((control) => !control.checkValidity());
@@ -134,11 +134,20 @@ export default function ApplicationFlow({
       </ol>
 
       <fieldset data-application-step="0" hidden={step !== 0}>
-        <legend>Your application</legend>
+        <legend>Choose your setup</legend>
         <div className="application-event-summary">
           <p className="eyebrow">{applicationType === "food" ? "Food vendor" : "General vendor"}</p>
           <h2>{eventTitle}</h2>
           <p>{eventDate}<br />{eventLocation}</p>
+        </div>
+        <div className="vendor-option-list">
+          {options.map((option, index) => (
+            <label className="vendor-option" key={option.id}>
+              <input defaultChecked={index === 0} name="vendorOptionId" required type="radio" value={option.id} />
+              <span><strong>{option.name}</strong><small>{option.description}</small></span>
+              <b>{money(option.price)}</b>
+            </label>
+          ))}
         </div>
         {applicationNote ? (
           <div className="application-event-note">
@@ -188,20 +197,7 @@ export default function ApplicationFlow({
         </label>
       </fieldset>
 
-      <fieldset data-application-step="3" hidden={step !== 3}>
-        <legend>Choose your setup</legend>
-        <div className="vendor-option-list">
-          {options.map((option, index) => (
-            <label className="vendor-option" key={option.id}>
-              <input defaultChecked={index === 0} name="vendorOptionId" required type="radio" value={option.id} />
-              <span><strong>{option.name}</strong><small>{option.description}</small></span>
-              <b>{money(option.price)}</b>
-            </label>
-          ))}
-        </div>
-      </fieldset>
-
-      <fieldset data-application-step="4" hidden={step !== 4} onChange={() => formRef.current && checkUploads(formRef.current)}>
+      <fieldset data-application-step="3" hidden={step !== 3} onChange={() => formRef.current && checkUploads(formRef.current)}>
         <legend>Documents and photos</legend>
         <p className="form-helper">All uploads are optional. Share any documents or photos you have available. JPG, PNG, WebP, or PDF. Choose up to 12 files, 4 MB total.</p>
         <label>Business license upload (optional)<input accept="image/jpeg,image/png,image/webp,application/pdf" name="businessLicense" type="file" /></label>
@@ -213,7 +209,7 @@ export default function ApplicationFlow({
         {uploadError && <p className="form-error" role="alert">{uploadError}</p>}
       </fieldset>
 
-      <fieldset data-application-step="5" hidden={step !== 5}>
+      <fieldset data-application-step="4" hidden={step !== 4}>
         <legend>Rules and review</legend>
         <div className="application-rules" role="region" aria-label="Event terms and agreement" tabIndex={0}>
           {(rules || "Approved vendors must follow event instructions, arrive on time, keep their space clean, sell only approved items, and remain for the full event.")

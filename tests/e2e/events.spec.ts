@@ -72,12 +72,12 @@ test("calendar leads to event details and both application types", async ({ page
   await expect(page.getByRole("heading", { name: "Open now", exact: true })).toBeVisible();
   await page.getByRole("link", { name: "Apply as vendor", exact: true }).click();
   await expect(page).toHaveURL(`/events/${openEvent.slug}/apply/vendor`);
-  await expect(page.getByRole("group", { name: "Your application", exact: true })).toBeVisible();
+  await expect(page.getByRole("group", { name: "Choose your setup", exact: true })).toBeVisible();
 
   await page.goto(`/events/${openEvent.slug}`);
   await page.getByRole("link", { name: "Apply as food vendor", exact: true }).click();
   await expect(page).toHaveURL(`/events/${openEvent.slug}/apply/food`);
-  await expect(page.getByRole("group", { name: "Your application", exact: true })).toContainText("Food vendor");
+  await expect(page.getByRole("group", { name: "Choose your setup", exact: true })).toContainText("Food vendor");
 });
 
 test("apply directory only offers open events and lets vendors choose their type", async ({ page }) => {

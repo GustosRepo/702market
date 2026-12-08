@@ -16,6 +16,11 @@ async function next(page: Page, legend: string) {
 
 async function fillApplication(page: Page, email: string, type: "vendor" | "food", uploadFiles = true) {
   await page.goto(`/events/${openEvent.slug}/apply/${type}`);
+  const option = page.getByRole("radio", { name: type === "food" ? /Food Tent/ : /Standard Vendor Space/ });
+  await expect(option).toBeVisible();
+  await expect(option).toHaveAccessibleName(type === "food" ? /\$175/ : /\$95/);
+  await expect(page.getByLabel("First name", { exact: true })).toBeHidden();
+  await option.check();
   await next(page, "About you");
   await page.getByLabel("First name", { exact: true }).fill("Taylor");
   await page.getByLabel("Last name", { exact: true }).fill("Maker");
@@ -33,8 +38,6 @@ async function fillApplication(page: Page, email: string, type: "vendor" | "food
     await page.getByLabel("List every product you plan to sell").fill("Handmade ceramic mugs");
   }
   await page.getByLabel("How will you fit the theme?").fill("Character art, themed booth decor, and matching merch.");
-  await next(page, "Choose your setup");
-  await page.getByRole("radio", { name: type === "food" ? /Food Tent/ : /Standard Vendor Space/ }).check();
   await next(page, "Documents and photos");
   if (uploadFiles) {
     await page.getByLabel("Business license upload (optional)", { exact: true }).setInputFiles(license);
@@ -135,7 +138,6 @@ test("theme fit is required on the client and server", async ({ page, email }) =
   await expect(page.getByRole("group", { name: "Your business", exact: true })).toBeVisible();
   await expect(page.getByLabel("How will you fit the theme?")).toBeFocused();
   await page.getByLabel("How will you fit the theme?").fill("   ");
-  await next(page, "Choose your setup");
   await next(page, "Documents and photos");
   await next(page, "Rules and review");
   await page.getByRole("button", { name: "Submit application", exact: true }).click();
