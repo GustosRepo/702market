@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireAdmin } from "@/lib/admin-auth";
-import { createSlug } from "@/lib/slugs";
+import { resolveEventSlug } from "@/lib/slugs";
 import { getMarketLocations } from "@/lib/get-market-locations";
 import { readMarketLocation } from "@/lib/market-locations";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -28,11 +28,10 @@ export async function createEvent(formData: FormData) {
   await requireAdmin();
 
   const title = readString(formData, "title");
-  const slug = readString(formData, "slug") || createSlug(title);
+  const slug = resolveEventSlug(title, readString(formData, "slug"));
 
-  if (!title || !slug) {
-    throw new Error("Event title is required.");
-  }
+  if (!title) return "Event title is required.";
+  if (!slug) return "Enter an event URL slug with at least one letter or number.";
 
   const locationName = readMarketLocation(formData, await getMarketLocations());
   const generalEnabled = formData.get("generalApplicationsEnabled") === "on";

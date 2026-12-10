@@ -1,4 +1,5 @@
 import { cache } from "react";
+import { decodeEventSlugParam } from "@/lib/slugs";
 import {
   createAdminClient,
   hasSupabaseAdminEnv,
@@ -153,7 +154,10 @@ export const getAdminEvents = cache(async (archive: EventArchiveView = "active")
   return data.map((event) => mapEvent(event as EventRow));
 });
 
-export const getAdminEventBySlug = cache(async (slug: string) => {
+export const getAdminEventBySlug = cache(async (slugParam: string) => {
+  const slug = decodeEventSlugParam(slugParam);
+  if (!slug) return undefined;
+
   if (!hasSupabaseAdminEnv()) {
     return (await getAdminEvents("all")).find((event) => event.slug === slug);
   }

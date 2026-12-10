@@ -13,7 +13,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: path === "" ? 1 : 0.7,
   }));
   const eventEntries: MetadataRoute.Sitemap = (await getEvents()).map((event) => ({
-    url: `${siteConfig.url}/events/${event.slug}`,
+    url: `${siteConfig.url}/events/${encodeURIComponent(event.slug)}`,
     lastModified: now,
     changeFrequency: "weekly",
     priority: 0.8,

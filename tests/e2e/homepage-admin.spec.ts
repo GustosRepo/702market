@@ -34,7 +34,9 @@ test("vendor agreement is editable per event, persists, and appears in the appli
     await page.getByLabel("Primary category").selectOption("Art");
     await page.getByLabel("List every product you plan to sell").fill("Character art");
     await page.getByLabel("How will you fit the theme?").fill("Pink art and decor");
-    for (let index = 0; index < 3; index++) await page.getByRole("button", { name: "Next", exact: true }).click();
+    await page.getByRole("button", { name: "Next", exact: true }).click();
+    await expect(page.getByRole("group", { name: "Documents and photos" })).toBeVisible();
+    await page.getByRole("button", { name: "Next", exact: true }).click();
     const agreement = page.getByRole("region", { name: "Event terms and agreement" });
     await expect(agreement).toBeVisible();
     await expect(agreement.getByRole("heading", { name: "VENDOR TERMS & AGREEMENT", exact: true })).toBeVisible();

@@ -37,11 +37,11 @@ export default async function EventsPage() {
                   <div className="calendar-event-links" aria-label={`Calendar options for ${event.title}`}>
                     <a href={getMapUrl(event)} target="_blank" rel="noreferrer">Map</a>
                     <a href={getGoogleCalendarUrl(event)} target="_blank" rel="noreferrer">Google Calendar</a>
-                    <a href={`/events/${event.slug}/calendar.ics`}>ICS</a>
+                    <a href={`/events/${encodeURIComponent(event.slug)}/calendar.ics`}>ICS</a>
                   </div>
                   <p className="calendar-event-description">{event.description}</p>
                   <div className="calendar-event-actions">
-                    <Link className="button button-dark" href={`/events/${event.slug}`}>
+                    <Link className="button button-dark" href={`/events/${encodeURIComponent(event.slug)}`}>
                       View event <span aria-hidden="true">↗</span>
                     </Link>
                   </div>

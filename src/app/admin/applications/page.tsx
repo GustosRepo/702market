@@ -90,7 +90,7 @@ function ApplicationRows({ applications, archive }: { applications: AdminApplica
           <tr key={application.id}>
             <td><strong>{application.vendorName}</strong><small>{application.referenceCode || application.id.slice(0, 8)}</small></td>
             <td>{application.contactName}<small>{application.email}</small></td>
-            <td>{application.eventSlug ? <Link href={`/events/${application.eventSlug}`}>{application.eventTitle}</Link> : application.eventTitle}</td>
+            <td>{application.eventSlug ? <Link href={`/events/${encodeURIComponent(application.eventSlug)}`}>{application.eventTitle}</Link> : application.eventTitle}</td>
             <td>{application.applicationType === "food" ? "Food vendor" : "General vendor"}<small>{application.vendorOptionName}</small></td>
             <td><span className={`status-pill status-${application.status}`}>{application.status.replaceAll("_", " ")}</span></td>
             <td>{formatMoney(application.applicationFee)}<small>{application.paymentStatus}</small></td>

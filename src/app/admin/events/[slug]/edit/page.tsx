@@ -7,6 +7,7 @@ import { defaultVendorTerms } from "@/lib/vendor-terms";
 import { getAdminEventBySlug } from "@/lib/admin-events";
 import { updateEvent } from "../../actions";
 import EventForm from "../../EventForm";
+import EventUrlFields from "../../EventUrlFields";
 import EventVendorOptionsEditor from "../../EventVendorOptionsEditor";
 
 type EditEventPageProps = {
@@ -33,11 +34,7 @@ export default async function EditEventPage({ params }: EditEventPageProps) {
         <input name="originalSlug" type="hidden" value={event.slug} />
         <fieldset>
           <legend>Event details</legend>
-          <div className="form-grid two-column">
-            <label>Title (required)<input name="title" defaultValue={event.title} required /></label>
-            <div><label>Event URL slug (optional)<input name="slug" defaultValue={event.slug} aria-describedby="slug-help" /></label>
-              <p className="form-helper" id="slug-help">Keep the current slug to preserve links, or leave blank to generate it from the title.</p></div>
-          </div>
+          <EventUrlFields initialTitle={event.title} originalSlug={event.slug} />
           <label>Description (required)<textarea name="description" rows={5} defaultValue={event.description} required /></label>
           <input name="heroImage" type="hidden" value={event.heroImage} />
           <label>Replace event hero image (optional)<input accept="image/jpeg,image/png,image/webp,image/gif" name="heroImageFile" type="file" /></label>

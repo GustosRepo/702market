@@ -40,7 +40,7 @@ test("homepage countdown uses event details, requested colors, and a live timer"
   await page.clock.setFixedTime(new Date(startsAt - 90_060_000));
   await page.goto("/");
   const section = page.getByRole("region", { name: "UPCOMING MARKET", exact: true });
-  await expect(section.getByRole("link", { name: openEvent.title })).toHaveAttribute("href", `/events/${openEvent.slug}`);
+  await expect(section.getByRole("link", { name: openEvent.title })).toHaveAttribute("href", `/events/${encodeURIComponent(openEvent.slug)}`);
   await expect(section).toContainText(openEvent.location_name);
   await expect(section.locator(".countdown-number")).toHaveText(["01", "01", "01", "00"]);
   await page.clock.setFixedTime(new Date(startsAt - 90_059_000));

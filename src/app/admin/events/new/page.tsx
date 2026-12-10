@@ -5,6 +5,7 @@ import AdminLocationField from "@/components/admin-location-field";
 import { defaultVendorTerms } from "@/lib/vendor-terms";
 import { createEvent } from "./actions";
 import EventForm from "../EventForm";
+import EventUrlFields from "../EventUrlFields";
 import EventVendorOptionsEditor from "../EventVendorOptionsEditor";
 
 export const metadata = { title: "New Event | MarketElla" };
@@ -19,11 +20,7 @@ export default async function NewEventPage() {
       <EventForm action={createEvent}>
         <fieldset>
           <legend>Event details</legend>
-          <div className="form-grid two-column">
-            <label>Title (required)<input name="title" required /></label>
-            <div><label>Event URL slug (optional)<input name="slug" aria-describedby="slug-help" /></label>
-              <p className="form-helper" id="slug-help">Leave blank to generate it from the title.</p></div>
-          </div>
+          <EventUrlFields />
           <label>Description (required)<textarea name="description" rows={5} required /></label>
           <label>Event hero image (optional)<input accept="image/jpeg,image/png,image/webp,image/gif" name="heroImageFile" type="file" /></label>
           <div className="form-grid two-column">

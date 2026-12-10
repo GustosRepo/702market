@@ -49,7 +49,8 @@ export const vendorOptions = [
 export const openEvent = {
   id: "00000000-0000-4000-8000-000000000001",
   title: "E2E Night Market",
-  slug: "e2e-night-market",
+  // Older admin-created events can have spaces in their stored URL slug.
+  slug: "coming soon",
   description: "Vintage, handmade goods, and local food at our test market.",
   event_date: dateOffset(30),
   start_time: "16:00",

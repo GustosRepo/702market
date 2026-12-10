@@ -54,7 +54,7 @@ export default async function AdminEventsPage({ searchParams }: AdminEventsPageP
                 <tr key={event.slug}>
                   <td><strong>{event.title}</strong><small>{event.location}</small></td>
                   <td>{event.dateLabel}</td>
-                  <td><Link href={`/admin/applications?event=${event.slug}&group=status`}>{applicationCounts[event.slug] || 0} applications</Link><small>{applicationLabel(event)}</small></td>
+                  <td><Link href={`/admin/applications?event=${encodeURIComponent(event.slug)}&group=status`}>{applicationCounts[event.slug] || 0} applications</Link><small>{applicationLabel(event)}</small></td>
                   <td><span className={`status-pill status-${event.status}`}>{event.status}</span>{event.published ? <span className="status-pill status-active">Published</span> : <span className="status-pill status-cancelled">Draft</span>}</td>
                   <td className="admin-row-actions">
                     <AdminConfirmAction
@@ -81,7 +81,7 @@ export default async function AdminEventsPage({ searchParams }: AdminEventsPageP
                       <AdminConfirmAction action={archiveEvent} confirmLabel="Archive event" fields={{ slug: event.slug }} message={`Archive “${event.title}”? It will leave active admin lists, but its applications and event data will be preserved.`} title="Archive this event?" tone="danger" triggerLabel="Archive" />
                     )}
                   </td>
-                  <td className="admin-row-links"><Link className="text-button" href={`/admin/events/${event.slug}/edit`}>Edit</Link><Link className="text-button" href={`/events/${event.slug}`}>View ↗</Link></td>
+                  <td className="admin-row-links"><Link className="text-button" href={`/admin/events/${encodeURIComponent(event.slug)}/edit`}>Edit</Link><Link className="text-button" href={`/events/${encodeURIComponent(event.slug)}`}>View ↗</Link></td>
                 </tr>
               );
             })}

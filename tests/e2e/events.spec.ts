@@ -24,7 +24,7 @@ test("location application buttons filter events and All locations restores the 
   const filters = page.getByRole("navigation", { name: "Filter applications by location" });
   await page.locator(".apply-location-card").filter({ hasText: "fergusons downtown" }).getByRole("link").click();
   await expect(page).toHaveURL(/location=fergusons-downtown#open-applications$/);
-  await expect(applications.getByRole("link", { name: new RegExp(openEvent.title) })).toHaveAttribute("href", `/apply/${openEvent.slug}`);
+  await expect(applications.getByRole("link", { name: new RegExp(openEvent.title) })).toHaveAttribute("href", `/apply/${encodeURIComponent(openEvent.slug)}`);
   await expect(applications).not.toContainText(closedEvent.title);
   await expect(filters.getByRole("link", { name: "Fergusons Downtown" })).toHaveAttribute("aria-current", "true");
   await expect(applications).toContainText("1 available");
@@ -67,16 +67,16 @@ test("calendar leads to event details and both application types", async ({ page
   expect(calendar).toContain(`DTSTART;TZID=America/Los_Angeles:${openEvent.event_date.replaceAll("-", "")}T160000`);
 
   await event.getByRole("link", { name: /View event/ }).click();
-  await expect(page).toHaveURL(`/events/${openEvent.slug}`);
+  await expect(page).toHaveURL(`/events/${encodeURIComponent(openEvent.slug)}`);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(openEvent.title);
   await expect(page.getByRole("heading", { name: "Open now", exact: true })).toBeVisible();
   await page.getByRole("link", { name: "Apply as vendor", exact: true }).click();
-  await expect(page).toHaveURL(`/events/${openEvent.slug}/apply/vendor`);
+  await expect(page).toHaveURL(`/events/${encodeURIComponent(openEvent.slug)}/apply/vendor`);
   await expect(page.getByRole("group", { name: "Choose your setup", exact: true })).toBeVisible();
 
-  await page.goto(`/events/${openEvent.slug}`);
+  await page.goto(`/events/${encodeURIComponent(openEvent.slug)}`);
   await page.getByRole("link", { name: "Apply as food vendor", exact: true }).click();
-  await expect(page).toHaveURL(`/events/${openEvent.slug}/apply/food`);
+  await expect(page).toHaveURL(`/events/${encodeURIComponent(openEvent.slug)}/apply/food`);
   await expect(page.getByRole("group", { name: "Choose your setup", exact: true })).toContainText("Food vendor");
 });
 
@@ -84,10 +84,10 @@ test("apply directory only offers open events and lets vendors choose their type
   await page.goto("/apply");
   await expect(page.getByRole("link", { name: new RegExp(closedEvent.title) })).toHaveCount(0);
   await page.getByRole("link", { name: new RegExp(openEvent.title) }).click();
-  await expect(page).toHaveURL(`/apply/${openEvent.slug}`);
+  await expect(page).toHaveURL(`/apply/${encodeURIComponent(openEvent.slug)}`);
   await expect(page.getByRole("link", { name: /Start vendor application/ })).toBeVisible();
   await page.getByRole("link", { name: /Start food application/ }).click();
-  await expect(page).toHaveURL(`/events/${openEvent.slug}/apply/food`);
+  await expect(page).toHaveURL(`/events/${encodeURIComponent(openEvent.slug)}/apply/food`);
 });
 
 test("closed events cannot be applied to through direct links", async ({ page }) => {

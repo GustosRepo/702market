@@ -38,7 +38,7 @@ export default function EventCountdown({ content, events, initialNow }: EventCou
         {event ? (
           <>
             <p className="countdown-event-details">
-              <Link href={`/events/${event.slug}`}>{event.title}</Link>
+              <Link href={`/events/${encodeURIComponent(event.slug)}`}>{event.title}</Link>
               {" - "}{event.location}{", "}{event.dateLabel}
             </p>
             <div className="countdown-timer" role="timer" aria-label={`Time until ${event.title}`}>
@@ -54,7 +54,7 @@ export default function EventCountdown({ content, events, initialNow }: EventCou
         ) : <p className="countdown-empty" role="status">{content.emptyMessage}</p>}
       </div>
       {event ? (
-        <Link className="button countdown-cta" href={`/events/${event.slug}`}>
+        <Link className="button countdown-cta" href={`/events/${encodeURIComponent(event.slug)}`}>
           Tell me more <span aria-hidden="true">→</span>
         </Link>
       ) : null}

@@ -1,6 +1,37 @@
+import { openEvent } from "./support/data.mjs";
 import { readFile } from "node:fs/promises";
 import { renderApplicationEmailTemplate } from "../../src/lib/application-email-template";
 import { test, expect, fixtureURL } from "./support/test";
+
+test("event URL preview matches the saved slug and warns only about link changes", async ({ page }) => {
+  await page.goto("/admin/login");
+  await page.getByLabel("Email", { exact: true }).fill("admin@example.test");
+  await page.getByLabel("Password", { exact: true }).fill("e2e-valid-admin-password");
+  await page.getByRole("button", { name: "Sign in", exact: true }).click();
+  await expect(page).toHaveURL("/admin");
+
+  const title = page.getByLabel("Title (required)", { exact: true });
+  const slug = page.getByLabel("Event URL slug (optional)", { exact: true });
+  const preview = page.locator("#slug-preview");
+  const warning = page.getByText("Changing this URL can break links you’ve already shared.", { exact: true });
+
+  await page.goto("/admin/events/new");
+  await title.fill("Coming Soon");
+  await expect(preview).toContainText("/events/coming-soon");
+  await slug.fill("Gold Spike 2027-02-27");
+  await expect(preview).toContainText("/events/gold-spike-2027-02-27");
+  await expect(warning).toBeHidden();
+
+  await page.goto(`/admin/events/${encodeURIComponent(openEvent.slug)}/edit`);
+  await title.fill("Final Event Title");
+  await expect(preview).toContainText("/events/coming%20soon");
+  await expect(warning).toBeHidden();
+  await slug.fill("");
+  await expect(preview).toContainText("/events/final-event-title");
+  await expect(warning).toBeVisible();
+  await slug.fill(openEvent.slug);
+  await expect(warning).toBeHidden();
+});
 
 test("admin event locations use a dropdown and preserve other existing venues", async ({ page }) => {
   await page.goto("/admin/login");
@@ -14,7 +45,7 @@ test("admin event locations use a dropdown and preserve other existing venues", 
   await expect(page.getByLabel("Other location name (required)", { exact: true })).toHaveCount(0);
   await location.selectOption("other");
   await expect(page.getByLabel("Other location name (required)", { exact: true })).toHaveAttribute("required", "");
-  await page.goto("/admin/events/e2e-night-market/edit");
+  await page.goto(`/admin/events/${encodeURIComponent(openEvent.slug)}/edit`);
   await expect(location).toHaveValue("fergusons-downtown");
   await page.goto("/admin/events/e2e-closed-market/edit");
   await expect(location).toHaveValue("other");
@@ -223,7 +254,7 @@ for (const openApplications of [true, false]) {
     await page.getByLabel("Start time").fill("10:00");
     await page.getByLabel("End time").fill("14:00");
     await page.getByLabel("Address (required)", { exact: true }).fill("123 Market Street");
-    await page.getByLabel("Event URL slug (optional)", { exact: true }).fill(slug);
+    await page.getByLabel("Event URL slug (optional)", { exact: true }).fill(slug.replace("-", " "));
     await page.getByLabel("Publish on the public site").uncheck();
     if (openApplications) {
       await page.getByRole("button", { name: "Create event" }).click();

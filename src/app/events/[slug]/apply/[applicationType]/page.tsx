@@ -24,7 +24,7 @@ export default async function VendorApplicationPage({ params }: VendorApplicatio
 
   return (
     <main className="page-shell application-page">
-      <SiteHeader backHref={`/events/${event.slug}`} backLabel="Event details" />
+      <SiteHeader backHref={`/events/${encodeURIComponent(event.slug)}`} backLabel="Event details" />
       <section className="application-header">
         <h1>{event.title}<br /><em>starts here.</em></h1>
         <p className="application-header-meta">

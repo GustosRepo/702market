@@ -74,12 +74,12 @@ export default async function EventDetailPage({ params }: EventPageProps) {
         {anyApplicationsOpen ? (
           <div className="event-application-buttons">
             {generalOpen ? (
-              <Link className="button button-accent" href={`/events/${event.slug}/apply/vendor`}>
+              <Link className="button button-accent" href={`/events/${encodeURIComponent(event.slug)}/apply/vendor`}>
                 Apply as vendor <span aria-hidden="true">↗</span>
               </Link>
             ) : null}
             {foodOpen ? (
-              <Link className="button button-dark" href={`/events/${event.slug}/apply/food`}>
+              <Link className="button button-dark" href={`/events/${encodeURIComponent(event.slug)}/apply/food`}>
                 Apply as food vendor <span aria-hidden="true">↗</span>
               </Link>
             ) : null}

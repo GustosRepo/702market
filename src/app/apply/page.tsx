@@ -95,7 +95,7 @@ export default async function ApplyPage({ searchParams }: { searchParams: Promis
         </nav>
         {filteredEvents.length > 0 ? (
           filteredEvents.map((event) => (
-            <Link className="application-event-card" href={`/apply/${event.slug}`} key={event.slug}>
+            <Link className="application-event-card" href={`/apply/${encodeURIComponent(event.slug)}`} key={event.slug}>
               <div>
                 <p className="event-kicker">{event.dateLabel}</p>
                 <h3>{event.title}</h3>

@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireAdmin } from "@/lib/admin-auth";
-import { createSlug } from "@/lib/slugs";
+import { resolveEventSlug } from "@/lib/slugs";
 import { getMarketLocations } from "@/lib/get-market-locations";
 import { readMarketLocation } from "@/lib/market-locations";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -74,9 +74,10 @@ export async function updateEvent(formData: FormData) {
 
   const originalSlug = readString(formData, "originalSlug");
   const title = readString(formData, "title");
-  const slug = readString(formData, "slug") || createSlug(title);
+  const slug = resolveEventSlug(title, readString(formData, "slug"), originalSlug);
 
-  if (!originalSlug || !title || !slug) {
+  if (!slug) return "Enter an event URL slug with at least one letter or number.";
+  if (!originalSlug || !title) {
     throw new Error("Event title and slug are required.");
   }
 
@@ -138,10 +139,10 @@ export async function updateEvent(formData: FormData) {
   }
 
   for (const eventSlug of new Set([originalSlug, slug])) {
-    revalidatePath(`/events/${eventSlug}`);
-    revalidatePath(`/apply/${eventSlug}`);
-    revalidatePath(`/events/${eventSlug}/apply/vendor`);
-    revalidatePath(`/events/${eventSlug}/apply/food`);
+    revalidatePath(`/events/${encodeURIComponent(eventSlug)}`);
+    revalidatePath(`/apply/${encodeURIComponent(eventSlug)}`);
+    revalidatePath(`/events/${encodeURIComponent(eventSlug)}/apply/vendor`);
+    revalidatePath(`/events/${encodeURIComponent(eventSlug)}/apply/food`);
   }
   revalidateEventAdmin();
   redirect("/admin/events");

@@ -45,7 +45,7 @@ export default async function ApplicationPage({ params }: ApplicationPageProps) 
 
   return (
     <main className="page-shell application-page">
-      <SiteHeader backHref={`/events/${event.slug}`} backLabel="Event details" />
+      <SiteHeader backHref={`/events/${encodeURIComponent(event.slug)}`} backLabel="Event details" />
 
       <section className="application-header">
         <p className="eyebrow">Choose your application</p>
@@ -56,7 +56,7 @@ export default async function ApplicationPage({ params }: ApplicationPageProps) 
       </section>
       <section className="application-type-chooser">
         {generalOpen ? (
-          <Link className="application-type-choice application-type-retail" href={`/events/${event.slug}/apply/vendor`}>
+          <Link className="application-type-choice application-type-retail" href={`/events/${encodeURIComponent(event.slug)}/apply/vendor`}>
             <p className="eyebrow">01 / Retail babes</p>
             <h2>Selling<br />something cool?</h2>
             <p className="application-type-description">Handmade, vintage, art, prepackaged goods, all things creative.</p>
@@ -64,7 +64,7 @@ export default async function ApplicationPage({ params }: ApplicationPageProps) 
           </Link>
         ) : null}
         {foodOpen ? (
-          <Link className="application-type-choice application-type-food" href={`/events/${event.slug}/apply/food`}>
+          <Link className="application-type-choice application-type-food" href={`/events/${encodeURIComponent(event.slug)}/apply/food`}>
             <p className="eyebrow">02 / Foodie crew</p>
             <h2>Bringing<br />the flavor?</h2>
             <p className="application-type-description">Food trucks, food tents, drinks &amp; delicious eats.</p>

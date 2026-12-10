@@ -140,7 +140,7 @@ test("privacy and terms link to each other", async ({ page }) => {
   await expect(page).toHaveURL("/privacy");
 });
 
-for (const path of ["/missing-page", "/events/missing-event", "/events/e2e-night-market/apply/invalid"]) {
+for (const path of ["/missing-page", "/events/missing-event", "/events/coming%20soon/apply/invalid"]) {
   test(`unknown route ${path} offers recovery`, async ({ page }) => {
     await page.goto(path);
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(/this page\s*packed up\./);

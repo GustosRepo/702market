@@ -1,4 +1,5 @@
 import { cache } from "react";
+import { decodeEventSlugParam } from "@/lib/slugs";
 import { defaultVendorTerms } from "@/lib/vendor-terms";
 import type { ApplicationType, EventVendorOption, MarketEvent } from "@/data/events";
 import { createClient } from "@/lib/supabase/server";
@@ -176,7 +177,10 @@ export const getEvents = cache(async () => {
   return data.map((event) => mapEvent(event as EventRow));
 });
 
-export const getEventBySlug = cache(async (slug: string) => {
+export const getEventBySlug = cache(async (slugParam: string) => {
+  const slug = decodeEventSlugParam(slugParam);
+  if (!slug) return undefined;
+
   if (!hasSupabaseEnv()) {
     return undefined;
   }

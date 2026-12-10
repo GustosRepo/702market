@@ -63,6 +63,10 @@
   overflow-wrap: anywhere;
 }
 
+.admin-shell #slug-preview {
+  overflow-wrap: anywhere;
+}
+
 .admin-shell .admin-page-heading h1 {
   font-size: clamp(2.75rem, 6vw, 5.5rem);
   overflow-wrap: anywhere;
