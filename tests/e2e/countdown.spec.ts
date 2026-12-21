@@ -34,7 +34,7 @@ test("event timing respects daylight saving, ordering, statuses, and overnight m
   expect(countdownUnits(now - 1000, now).map((unit) => unit.value)).toEqual([0, 0, 0, 0]);
 });
 
-test("homepage countdown uses event details, accessible colors, and a live timer", async ({ page }, testInfo) => {
+test("homepage countdown uses event details, requested colors, and a live timer", async ({ page }, testInfo) => {
   const startsAt = eventTimestamp(openEvent.event_date, openEvent.start_time);
   // Keep Date.now stable while the component mounts and its interval runs.
   await page.clock.setFixedTime(new Date(startsAt - 90_060_000));
@@ -46,9 +46,7 @@ test("homepage countdown uses event details, accessible colors, and a live timer
   await page.clock.setFixedTime(new Date(startsAt - 90_059_000));
   await expect(section.locator(".countdown-number")).toHaveText(["01", "01", "00", "59"]);
   await expect(section.locator(".countdown-box")).toHaveCSS("background-color", "rgb(253, 208, 204)");
-  // The original coral stays on the border. Berry text exceeds 4.5:1 contrast on blush.
-  await expect(section.locator(".countdown-box")).toHaveCSS("box-shadow", /rgb\(252, 87, 79\)/);
-  await expect(section.getByRole("timer")).toHaveCSS("color", "rgb(144, 17, 56)");
+  await expect(section.getByRole("timer")).toHaveCSS("color", "rgb(252, 87, 79)");
   await expect(page.getByText("we heard the 702 needed", { exact: false })).toHaveCount(0);
   const bounds = await section.locator(".countdown-box").boundingBox();
   expect(bounds!.x).toBeGreaterThanOrEqual(0);
