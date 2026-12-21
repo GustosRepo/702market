@@ -7,8 +7,9 @@ done
 [[ -f .next/market-qa-build ]] || { echo "Missing isolated QA build" >&2; exit 1; }
 export E2E_TEST=1 NEXT_PUBLIC_SITE_URL=http://127.0.0.1:4187
 export NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:54329
-export NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=e2e-publishable-key
-export SUPABASE_SECRET_KEY=sb_secret_e2e-fixture-key-at-least-32-characters
+export NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=test-only
+SUPABASE_SECRET_KEY="$(node -p "'sb_secret_' + require('node:crypto').randomBytes(32).toString('hex')")"
+export SUPABASE_SECRET_KEY
 export ADMIN_EMAILS=admin@example.test RESEND_API_KEY='' NEXT_TELEMETRY_DISABLED=1
 node tests/e2e/support/supabase-server.mjs &
 fixture=$!
