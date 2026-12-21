@@ -711,7 +711,7 @@ em { color: var(--pink); font-style: italic; }
   min-width: 0;
 }
 
-.home-contact-copy h2 {
+.home-contact-copy :is(h1, h2) {
   align-self: center;
   color: var(--cream);
   font-family: var(--font-display), sans-serif;
@@ -723,7 +723,7 @@ em { color: var(--pink); font-style: italic; }
   width: 100%;
 }
 
-.home-contact-copy h2 span {
+.home-contact-copy :is(h1, h2) span {
   display: block;
   max-width: 100%;
 }
@@ -3750,7 +3750,7 @@ em { color: var(--pink); font-style: italic; }
     grid-template-columns: 1fr;
   }
 
-  .home-contact-copy h2 {
+  .home-contact-copy :is(h1, h2) {
     font-size: clamp(2.8rem, 17cqi, 5.4rem);
   }
 
@@ -4039,7 +4039,7 @@ em { color: var(--pink); font-style: italic; }
   }
 
   .apply-splash h2,
-  .home-contact-copy h2,
+  .home-contact-copy :is(h1, h2),
   .press-strip h2,
   .social-podcast h2,
   .contact-splash h2 {

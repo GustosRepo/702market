@@ -51,9 +51,14 @@ try {
       const page = await ctx.newPage();
       const response = await page.goto(origin+path);
       if (response?.status() !== 200 || page.url() !== origin+path) findings.add('Unexpected response: '+path);
-      await page.locator('h1').first().waitFor({timeout:5000});
+      await page.locator('h1').first().waitFor({timeout:5000}).catch(error => {
+        if (error.name !== 'TimeoutError') throw error;
+        findings.add(path+' '+width+' missing visible h1');
+      });
       const result = await new AxeBuilder({page}).withTags(['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa']).analyze();
-      for (const v of result.violations) findings.add(path+' '+width+' '+v.id);
+      for (const v of result.violations) for (const node of v.nodes) {
+        findings.add([path,width,v.id,node.target.join(' '),node.failureSummary].join(' '));
+      }
       if (await page.evaluate(()=>document.documentElement.scrollWidth > innerWidth+1)) findings.add(path+' overflow '+width);
       for (const c of await ctx.cookies()) record('cookie:'+c.name);
       for (const key of await page.evaluate(()=>[...Object.keys(localStorage).map(k=>'local:'+k),...Object.keys(sessionStorage).map(k=>'session:'+k)])) record(key);
