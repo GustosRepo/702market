@@ -5,8 +5,8 @@ export const siteConfig = {
   url: (process.env.NEXT_PUBLIC_SITE_URL || "https://702marketweb.vercel.app").replace(/\/+$/, ""),
   showPodcast: false,
   socials: {
-    instagram: "https://instagram.com/702market_",
-    tiktok: "https://tiktok.com/@702_market",
+    instagram: "https://www.instagram.com/_marketella/",
+    tiktok: "https://www.tiktok.com/@_marketella",
     youtube: "https://www.youtube.com/channel/UCZFRdz1RiGJcPZMJ66_i-XA",
     linktree: "https://linktr.ee/MarketElla",
   },
