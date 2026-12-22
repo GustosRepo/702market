@@ -132,7 +132,7 @@ for (const type of ["vendor", "food"] as const) {
 
 test("theme fit is required on the client and server", async ({ page, email }) => {
   await fillApplication(page, email, "vendor");
-  await expect(page.getByRole("link", { name: "Follow MarketElla on Instagram" })).toHaveAttribute("href", "https://instagram.com/702market_");
+  await expect(page.getByRole("link", { name: "Follow MarketElla on Instagram" })).toHaveAttribute("href", "https://www.instagram.com/_marketella/");
   await page.locator('[name="themeFit"]').evaluate((field: HTMLTextAreaElement) => { field.value = ""; });
   await page.getByRole("button", { name: "Submit application", exact: true }).click();
   await expect(page.getByRole("group", { name: "Your business", exact: true })).toBeVisible();

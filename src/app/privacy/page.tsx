@@ -27,7 +27,7 @@ export default function PrivacyPage() {
         <h2>Children and updates</h2>
         <p>This website is not intended to collect applications from children under 13. We may update this policy when our services or practices change and will post the revised date on this page.</p>
         <h2>Questions</h2>
-        <p>For privacy questions or requests, contact <a href="mailto:hello@702market.com">hello@702market.com</a>.</p>
+        <p>For privacy questions or requests, contact <a href="mailto:info@marketellaevents.com">info@marketellaevents.com</a>.</p>
         <Link className="text-link" href="/terms">Read the Terms ↗</Link>
       </article>
       <SiteFooter actionHref="/contact" actionLabel="Contact us" />

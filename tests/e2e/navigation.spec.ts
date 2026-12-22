@@ -130,8 +130,15 @@ test("the hidden podcast is absent from navigation and the sitemap", async ({ pa
   expect((await request.get("/podcast")).status()).toBe(404);
 });
 
+test("contact links to MarketElla social profiles", async ({ page }) => {
+  await page.goto("/contact");
+  await expect(page.getByRole("link", { name: "Instagram", exact: true })).toHaveAttribute("href", "https://www.instagram.com/_marketella/");
+  await expect(page.getByRole("link", { name: "TikTok", exact: true })).toHaveAttribute("href", "https://www.tiktok.com/@_marketella");
+});
+
 test("privacy and terms link to each other", async ({ page }) => {
   await page.goto("/privacy");
+  await expect(page.getByRole("link", { name: "info@marketellaevents.com" })).toHaveAttribute("href", "mailto:info@marketellaevents.com");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(/Privacy\s*policy\./);
   await page.getByRole("link", { name: /Read the Terms/ }).click();
   await expect(page).toHaveURL("/terms");
