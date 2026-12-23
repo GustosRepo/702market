@@ -11,7 +11,9 @@ function cleanArchive(value: string | null): ApplicationArchiveView {
 
 function csvCell(value: string | number | null | undefined) {
   const text = String(value ?? "");
-  return `"${text.replace(/"/g, '""')}"`;
+  // CSV quoting alone does not prevent spreadsheet formula evaluation.
+  const safe = /^[\s\p{Cc}\p{Cf}]*[=+@＝＋＠－-]/u.test(text) ? "'" + text : text;
+  return `"${safe.replace(/"/g, '""')}"`;
 }
 
 export async function GET(request: Request) {

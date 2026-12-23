@@ -58,7 +58,6 @@ export type ApplicationUpload = {
   originalName: string;
   mimeType: string | null;
   sizeBytes: number | null;
-  signedUrl: string | null;
 };
 
 export type ApplicationStats = {
@@ -119,7 +118,6 @@ type ApplicationRow = {
 
 type ApplicationImageRow = {
   id: string;
-  storage_path: string;
   document_type: string;
   original_name: string | null;
   mime_type: string | null;
@@ -257,7 +255,7 @@ export async function getApplicationById(id: string) {
   const supabase = createAdminClient();
   const { data, error } = await supabase
     .from("applications")
-    .select(`${applicationSelect}, application_images(id, storage_path, document_type, original_name, mime_type, size_bytes)`)
+    .select(`${applicationSelect}, application_images(id, document_type, original_name, mime_type, size_bytes)`)
     .eq("id", id)
     .maybeSingle();
 
@@ -270,21 +268,13 @@ export async function getApplicationById(id: string) {
 
   const row = data as unknown as ApplicationRow;
   const application = mapApplication(row);
-  application.uploads = await Promise.all(
-    (row.application_images || []).map(async (upload) => {
-      const { data: signed } = await supabase.storage
-        .from("application-images")
-        .createSignedUrl(upload.storage_path, 60 * 15);
-      return {
-        id: upload.id,
-        documentType: upload.document_type,
-        originalName: upload.original_name || "Application upload",
-        mimeType: upload.mime_type,
-        sizeBytes: upload.size_bytes,
-        signedUrl: signed?.signedUrl || null,
-      };
-    }),
-  );
+  application.uploads = (row.application_images || []).map((upload) => ({
+    id: upload.id,
+    documentType: upload.document_type,
+    originalName: upload.original_name || "Application upload",
+    mimeType: upload.mime_type,
+    sizeBytes: upload.size_bytes,
+  }));
 
   return application;
 }

@@ -73,6 +73,9 @@ You can check out [the Next.js GitHub repository](https://github.com/vercel/next
 
 ## Deploy on Vercel
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+Before releasing from `main`, check the [production release checklist](docs/PROGRESS_CHECKLIST.md#production-release). A manually promoted preview can contain changes missing from `main`. Deploying without those changes can undo a live fix.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- Pushing a feature branch can create Vercel previews for both `702market` and `702marketweb`.
+- Opening or updating a pull request runs lint and Playwright through [GitHub Actions](.github/workflows/e2e.yml). The `playwright` check is required on `main`.
+- Merging into `main` triggers the workflow again on push. Both Vercel projects can independently start production builds for that commit. The workflow itself has no deployment job.
+- For an approved manual release, confirm the project owns the intended domain, verify the preview commit, then choose **Promote to Production** in Vercel. Verify the live pages and record any changes still missing from `main` in the checklist.

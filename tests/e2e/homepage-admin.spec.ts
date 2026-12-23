@@ -31,6 +31,7 @@ test("vendor agreement is editable per event, persists, and appears in the appli
     await page.getByLabel("Phone", { exact: true }).fill("7025550123");
     await page.getByRole("button", { name: "Next", exact: true }).click();
     await page.getByLabel("Business name", { exact: true }).fill("Themed Booth");
+    await page.getByLabel("Instagram or social handle").fill("@themedbooth");
     await page.getByLabel("Primary category").selectOption("Art");
     await page.getByLabel("List every product you plan to sell").fill("Character art");
     await page.getByLabel("How will you fit the theme?").fill("Pink art and decor");

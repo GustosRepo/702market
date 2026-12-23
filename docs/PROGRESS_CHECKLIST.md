@@ -2,6 +2,12 @@
 
 Source of truth for V1 delivery. Status: `[x]` complete, `[ ]` not started.
 
+## Production release
+
+- [x] On December 22, 2026, manually promoted `5960c69` from `fix/marketella-social-privacy` in Vercel project `702market`. Verified Instagram and TikTok both link to `@_marketella` on the [homepage](https://www.marketellaevents.com/) and [contact page](https://www.marketellaevents.com/contact). The [privacy page](https://www.marketellaevents.com/privacy) displays and links to `info@marketellaevents.com`.
+- [ ] Before the next production release, merge the fix into `main` through the required checks and confirm the release includes it. The fix was live but unmerged while production CI/CD was being configured. See [deployment triggers](../README.md#deploy-on-vercel) before opening the PR or merging.
+- [ ] After the next deployment, recheck both social links and the privacy email on the live domain.
+
 ## External Setup Dependencies
 
 These items require client-owned accounts or credentials. The codebase can
@@ -266,7 +272,7 @@ Production checklist: [`docs/ADMIN_SECURITY.md`](./ADMIN_SECURITY.md).
 - [x] Archive and restore applications
 - [x] Filter by application type and payment status
 - [x] View full application details
-- [x] View submitted product/setup documents through private signed links
+- [x] Download submitted product/setup documents through authenticated admin links
 - [x] Update status to approved, waitlisted, or declined
 - [x] Edit/save internal admin notes
 - [x] Track payment status and reference

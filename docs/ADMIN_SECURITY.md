@@ -30,14 +30,14 @@ belong in server-side environment variables.
 - Login errors do not reveal whether an email is on the allowlist.
 - Admin pages and exports are private, non-cacheable, and excluded from indexing.
 - Browser responses deny framing, MIME sniffing, camera, microphone, and location access.
-- Application uploads are private and reviewed through short-lived signed URLs.
+- Application uploads are private and downloaded through a session-checked admin route. Upload checks do not scan for malware.
 - The service-role Supabase client does not persist or refresh browser sessions.
 
 ## Verification before launch
 
 1. Confirm a listed admin can sign in and sign out.
 2. Confirm an unlisted Supabase user is redirected to `/admin/login`.
-3. Confirm a signed-out request cannot load an admin page, invoke an admin action, or download the CSV export.
+3. Confirm a signed-out request cannot load an admin page, invoke an admin action, download the CSV export, or reuse a copied application file link.
 4. Confirm admin responses include `Cache-Control: private, no-store` and `X-Robots-Tag: noindex`.
 5. Confirm no service-role key appears in browser source, network responses, or the deployed client bundle.
 6. Confirm removing an email from `ADMIN_EMAILS` blocks its next request, then revoke that user's Supabase sessions.
