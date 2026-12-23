@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { requireAdmin } from "@/lib/admin-auth";
 import AdminShell from "@/components/admin-shell";
 import { getApplicationById } from "@/lib/applications";
 import { updateApplicationReview } from "../actions";
@@ -36,6 +37,7 @@ function formatDateTimeLocal(value: string | null) {
 export default async function ApplicationDetailPage({
   params,
 }: ApplicationDetailPageProps) {
+  await requireAdmin();
   const { id } = await params;
   const application = await getApplicationById(id);
 
@@ -90,10 +92,10 @@ export default async function ApplicationDetailPage({
         {application.uploads.length ? (
           <div className="admin-upload-list">
             {application.uploads.map((upload) => (
-              <a href={upload.signedUrl || "#"} key={upload.id} rel="noreferrer" target="_blank">
+              <a href={`/admin/applications/${application.id}/uploads/${upload.id}`} key={upload.id}>
                 <strong>{upload.documentType.replaceAll("_", " ")}</strong>
                 <span>{upload.originalName}</span>
-                <small>{upload.sizeBytes ? `${(upload.sizeBytes / 1024 / 1024).toFixed(1)} MB` : "Open file"} ↗</small>
+                <small>Download{upload.sizeBytes ? ` · ${Math.ceil(upload.sizeBytes / 1024)} KB` : ""}</small>
               </a>
             ))}
           </div>

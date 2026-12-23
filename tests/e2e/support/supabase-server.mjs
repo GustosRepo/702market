@@ -6,6 +6,7 @@ import { tables } from "./data.mjs";
 // actions, multipart uploads, and Supabase client serialization run normally.
 const writes = { contact_submissions: [], applications: [], application_images: [], uploads: [] };
 const failures = [];
+const applicationFiles = new Map();
 const siteAssetFiles = new Map();
 const adminUser = {
   id: "00000000-0000-4000-8000-000000000099",
@@ -73,6 +74,11 @@ const server = createServer(async (request, response) => {
       }
       return reply(response, 400, { error_code: "invalid_credentials", msg: "Invalid login credentials" });
     }
+    if (url.pathname === "/auth/v1/logout" && request.method === "POST") {
+      response.writeHead(204);
+      response.end();
+      return;
+    }
     if (url.pathname === "/auth/v1/user" && request.method === "GET") {
       return request.headers.authorization === `Bearer ${adminToken}`
         ? reply(response, 200, adminUser)
@@ -86,10 +92,22 @@ const server = createServer(async (request, response) => {
       if (shouldFail("upload", { ...application, documentType: path.split("/")[1] })) {
         return reply(response, 500, { statusCode: "500", error: "StorageError", message: "Test upload failure" });
       }
-      writes.uploads.push({ path, size: bytes.length, email: application?.email });
+      const contentType = request.headers["content-type"];
+      const form = await new Response(bytes, { headers: { "Content-Type": contentType } }).formData();
+      const file = [...form.values()].find((value) => value instanceof File);
+      applicationFiles.set(path, file);
+      writes.uploads.push({ path, size: file.size, email: application?.email });
       return reply(response, 200, { Key: `application-images/${path}` });
     }
+    if (url.pathname.startsWith(storagePrefix) && request.method === "GET") {
+      const file = applicationFiles.get(decodeURIComponent(url.pathname.slice(storagePrefix.length)));
+      if (!file) return reply(response, 404, { message: "Missing file" });
+      response.writeHead(200, { "Content-Type": file.type });
+      response.end(Buffer.from(await file.arrayBuffer()));
+      return;
+    }
     if (url.pathname === "/storage/v1/object/application-images" && request.method === "DELETE") {
+      for (const path of body.prefixes) applicationFiles.delete(path);
       writes.uploads = writes.uploads.filter((upload) => !body.prefixes.includes(upload.path));
       return reply(response, 200, []);
     }
@@ -122,6 +140,13 @@ const server = createServer(async (request, response) => {
     const table = url.pathname.match(/^\/rest\/v1\/([a-z_]+)$/)?.[1];
     if (table && request.method === "GET" && (table in tables || table in writes)) {
       const rows = filterRows(tables[table] || writes[table], url.searchParams);
+      if (table === "applications" && url.searchParams.get("select")?.includes("application_images(")) {
+        const application = rows[0];
+        return reply(response, 200, application ? {
+          ...application,
+          application_images: writes.application_images.filter((image) => image.application_id === application.id),
+        } : null);
+      }
       if (table === "site_media") {
         rows.sort((a, b) => a.sort_order - b.sort_order || a.slot.localeCompare(b.slot));
       }

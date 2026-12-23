@@ -46,12 +46,16 @@ APPLICATION_FROM_EMAIL=MarketElla <applications@your-verified-domain.com>
 
 An application remains successfully submitted if email is not configured or delivery fails.
 
-## Upload limits
+## Application fields and uploads
 
 - All document and photo uploads are optional for both general and food applications. Applicants can continue and submit with no files; provided files still follow the limits below.
-- Website, social handle, and City of Las Vegas business license number are optional. Price range and special setup requests are no longer collected.
-- Allowed types: JPG, PNG, WebP, and PDF
+- Both application types require an Instagram or other social handle for contact. Use a username such as `@yourbusiness` or `TikTok @yourbusiness`. The form and server reject blank entries and placeholders such as `N/A` and `none`. Account ownership and availability are not verified.
+- Website and City of Las Vegas business license number are optional. Price range and special setup requests are no longer collected.
+- The server checks image extensions, file signatures and decoding before saving. Use still JPG, PNG or WebP images up to 64 megapixels. The server applies orientation, strips image metadata and re-encodes the image in the same format. The long edge is capped at 4,096 pixels and reduced further if the encoded image would exceed 4 MB. The database records the stored file size.
+- Only licenses, permits and menus accept PDFs. The server checks basic structure and rejects indicators of encryption, interactive forms, actions, attachments and compressed object streams. Some legitimate PDFs may need to be printed to a new PDF or submitted as images. Accepted PDF bytes are unchanged. Treat files as untrusted even after these checks.
 - Maximum files: 12
 - Maximum combined upload size: 4 MB
 
-Uploads live in the private `application-images` bucket. Admin detail pages create signed URLs that expire after 15 minutes.
+The admin CSV export prefixes possible spreadsheet formulas with an apostrophe. The original values remain unchanged in the database.
+
+Uploads live in the private `application-images` bucket. Downloads check the admin session and the file’s association with the application on every request. Files are returned as attachments with caching disabled. Existing files are not rewritten.

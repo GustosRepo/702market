@@ -1,7 +1,7 @@
 const allowedTypes = new Set(["image/jpeg", "image/png", "image/webp", "application/pdf"]);
 
 // Leave space for the fields and multipart headers below Vercel's default request limit.
-const maxUploadBytes = 4_000_000;
+export const maxUploadBytes = 4_000_000;
 
 export function validateApplicationUploads(files: File[]) {
   if (files.length > 12) return "Please select no more than 12 files.";

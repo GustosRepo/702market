@@ -1,6 +1,8 @@
 "use server";
 
 import { submissionLimitError } from "@/lib/submission-protection";
+import { prepareApplicationFile } from "@/lib/application-file-content";
+import { socialHandleError } from "@/lib/social-handle";
 import { validateApplicationUploads } from "@/lib/application-uploads";
 import { randomUUID } from "node:crypto";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -26,17 +28,6 @@ function readFiles(formData: FormData, key: string) {
     .filter((value): value is File => value instanceof File && value.size > 0);
 }
 
-function safeFileName(fileName: string) {
-  const extension = fileName.split(".").pop()?.toLowerCase() || "file";
-  const base = fileName
-    .replace(/\.[^/.]+$/, "")
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-+|-+$/g, "")
-    .slice(0, 60);
-  return `${base || "upload"}.${extension}`;
-}
-
 function losAngelesDate() {
   return new Intl.DateTimeFormat("en-CA", {
     timeZone: "America/Los_Angeles",
@@ -49,6 +40,15 @@ function losAngelesDate() {
 function referenceCode() {
   return `MKT-${Date.now().toString(36).slice(-6)}-${randomUUID().slice(0, 4)}`.toUpperCase();
 }
+
+const uploadGroups = [
+  { field: "businessLicense", documentType: "business_license", allowPdf: true },
+  { field: "setupPhotos", documentType: "setup_photo", allowPdf: false },
+  { field: "healthPermit", documentType: "health_permit", allowPdf: true },
+  { field: "logo", documentType: "logo", allowPdf: false },
+  { field: "productPhotos", documentType: "product_photo", allowPdf: false },
+  { field: "menuFile", documentType: "menu", allowPdf: true },
+] as const;
 
 function validateFields(formData: FormData, applicationType: ApplicationType) {
   const common = ["firstName", "lastName", "email", "phone", "businessName", "vendorOptionId", "themeFit"];
@@ -63,6 +63,9 @@ function validateFields(formData: FormData, applicationType: ApplicationType) {
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(readString(formData, "email"))) {
     return "Please enter a valid email address.";
   }
+
+  const handleError = socialHandleError(readString(formData, "instagram"));
+  if (handleError) return handleError;
 
   const website = readString(formData, "website");
   if (website) {
@@ -80,58 +83,52 @@ function validateFields(formData: FormData, applicationType: ApplicationType) {
     return "Please acknowledge the event rules before submitting.";
   }
 
-  const businessLicense = readFiles(formData, "businessLicense");
-  const setupPhotos = readFiles(formData, "setupPhotos");
-  const allFiles = [
-    ...businessLicense,
-    ...setupPhotos,
-    ...readFiles(formData, "healthPermit"),
-    ...readFiles(formData, "logo"),
-    ...readFiles(formData, "productPhotos"),
-    ...readFiles(formData, "menuFile"),
-  ];
-
-  return validateApplicationUploads(allFiles);
+  return validateApplicationUploads(uploadGroups.flatMap(({ field }) => readFiles(formData, field)));
 }
 
-async function uploadApplicationFiles(
-  applicationId: string,
-  formData: FormData,
-) {
+type PreparedUpload = { documentType: string; file: File };
+
+async function prepareUploads(formData: FormData): Promise<PreparedUpload[] | string> {
+  const uploads: PreparedUpload[] = [];
+  for (const { field, documentType, allowPdf } of uploadGroups) {
+    for (const original of readFiles(formData, field)) {
+      const file = await prepareApplicationFile(original, allowPdf);
+      if (!file) {
+        const help = allowPdf && original.type === "application/pdf"
+          ? "Try printing to a new PDF without password protection or upload a photo."
+          : "Use a valid JPG, PNG, or WebP image.";
+        return `We couldn’t verify ${original.name}. Go back to Documents and photos to replace or remove it. ${help}`;
+      }
+      uploads.push({ documentType, file });
+    }
+  }
+  return uploads;
+}
+
+async function uploadApplicationFiles(applicationId: string, uploads: PreparedUpload[]) {
   const supabase = createAdminClient();
-  const groups = [
-    ["businessLicense", "business_license"],
-    ["setupPhotos", "setup_photo"],
-    ["healthPermit", "health_permit"],
-    ["logo", "logo"],
-    ["productPhotos", "product_photo"],
-    ["menuFile", "menu"],
-  ] as const;
   const uploadedPaths: string[] = [];
   const metadata = [];
   let sortOrder = 0;
 
   try {
-    for (const [field, documentType] of groups) {
-      for (const file of readFiles(formData, field)) {
-        const storagePath = `${applicationId}/${documentType}/${randomUUID()}-${safeFileName(file.name)}`;
-        const { error } = await supabase.storage
-          .from(APPLICATION_BUCKET)
-          .upload(storagePath, file, { contentType: file.type, upsert: false });
-
-        if (error) throw new Error(error.message);
-        uploadedPaths.push(storagePath);
-        metadata.push({
-          application_id: applicationId,
-          storage_path: storagePath,
-          document_type: documentType,
-          original_name: file.name,
-          mime_type: file.type,
-          size_bytes: file.size,
-          sort_order: sortOrder,
-        });
-        sortOrder += 1;
-      }
+    for (const { documentType, file } of uploads) {
+      const storagePath = `${applicationId}/${documentType}/${randomUUID()}.${file.type.split("/")[1]}`;
+      const { error } = await supabase.storage
+        .from(APPLICATION_BUCKET)
+        .upload(storagePath, file, { contentType: file.type, upsert: false });
+      if (error) throw new Error(error.message);
+      uploadedPaths.push(storagePath);
+      metadata.push({
+        application_id: applicationId,
+        storage_path: storagePath,
+        document_type: documentType,
+        original_name: file.name,
+        mime_type: file.type,
+        size_bytes: file.size,
+        sort_order: sortOrder,
+      });
+      sortOrder += 1;
     }
 
     if (metadata.length) {
@@ -201,6 +198,9 @@ export async function submitVendorApplication(
     return { status: "error", message: "That vendor option is no longer available. Refresh and choose another option." };
   }
 
+  const uploads = await prepareUploads(formData);
+  if (typeof uploads === "string") return { status: "error", message: uploads };
+
   const token = readString(formData, "submissionToken") || randomUUID();
   const businessName = readString(formData, "businessName");
   const code = referenceCode();
@@ -215,7 +215,7 @@ export async function submitVendorApplication(
       email: readString(formData, "email"),
       phone: readString(formData, "phone"),
       business_name: businessName,
-      instagram: readString(formData, "instagram") || null,
+      instagram: readString(formData, "instagram"),
       website: readString(formData, "website") || null,
       category: applicationType === "food" ? "Food" : readString(formData, "category"),
       product_description: applicationType === "food" ? foodMenu : readString(formData, "productDescription"),
@@ -266,7 +266,7 @@ export async function submitVendorApplication(
   }
 
   try {
-    await uploadApplicationFiles(application.id, formData);
+    await uploadApplicationFiles(application.id, uploads);
   } catch (error) {
     console.error("Unable to upload application files", error);
     await supabase.from("applications").delete().eq("id", application.id);

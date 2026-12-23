@@ -21,7 +21,7 @@ the current ownership model and the small set of optional launch additions.
   schema is needed. Hidden photos stay hidden even when all photos are disabled.
 - `public/assets/merch/*` is reserved, but empty.
 - `merch_products.image_path` supports uploaded product imagery.
-- `application_images.storage_path` stores private vendor uploads and admin pages generate temporary signed links.
+- `application_images.storage_path` stores private vendor uploads and each download requires an admin session.
 - The remaining site-media gap is an optional dedicated SEO/Open Graph image slot.
 - Homepage press cards use titles, destinations, media types, and preview paths in
   `src/lib/site-config.ts`. The eight supplied links include two Spotify episodes,
@@ -61,7 +61,7 @@ the current ownership model and the small set of optional launch additions.
 | Events list | Implemented thumbnail from `events.hero_image` |
 | Event create/edit | Implemented hero upload/change; optional gallery remains |
 | Applications list | Implemented upload indicator/count |
-| Application detail | Implemented private signed links for submitted files |
+| Application detail | Implemented authenticated downloads for submitted files |
 | Merch list | Implemented thumbnail from `merch_products.image_path` |
 | Merch create/edit | Implemented product image upload/change |
 | Site media settings | Implemented named slots; SEO image slot remains optional |
@@ -91,9 +91,8 @@ Optional later:
 
 ### Applications
 
-Implemented: public applications validate and upload required files to the
-private `application-images` bucket, admin detail pages expose signed links,
-and CSV exports include upload metadata.
+Public applications validate optional files and store them in the private
+`application-images` bucket. The admin detail page links to authenticated downloads.
 
 ### Site-Wide Media
 

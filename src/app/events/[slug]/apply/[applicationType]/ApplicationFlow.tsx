@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState, useEffect, useRef, useState, type FormEvent } from "react";
+import { socialHandleError } from "@/lib/social-handle";
 import { validateApplicationUploads } from "@/lib/application-uploads";
 import type { ApplicationType, EventVendorOption } from "@/data/events";
 import type { ApplicationFormState } from "./actions";
@@ -39,6 +40,7 @@ export default function ApplicationFlow({
   submitAction,
 }: ApplicationFlowProps) {
   const [step, setStep] = useState(0);
+  const [handleError, setHandleError] = useState("");
   const [uploadError, setUploadError] = useState("");
   const [state, formAction, pending] = useActionState(async (previous: ApplicationFormState, data: FormData): Promise<ApplicationFormState> => {
     try {
@@ -57,11 +59,18 @@ export default function ApplicationFlow({
     }
   }, [state]);
 
+  function isInvalid(control: HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement) {
+    if (control.name !== "instagram") return !control.checkValidity();
+    const message = socialHandleError(control.value);
+    setHandleError(message);
+    return Boolean(message);
+  }
+
   function validateSubmission(event: FormEvent<HTMLFormElement>) {
     const controls = Array.from(
       event.currentTarget.querySelectorAll<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>("input, select, textarea"),
     );
-    const invalid = controls.find((control) => !control.checkValidity());
+    const invalid = controls.find(isInvalid);
 
     if (!invalid) {
       if (checkUploads(event.currentTarget)) return;
@@ -75,7 +84,7 @@ export default function ApplicationFlow({
     const invalidStep = Number(panel?.dataset.applicationStep);
     if (Number.isInteger(invalidStep)) setStep(invalidStep);
     requestAnimationFrame(() => {
-      invalid.reportValidity();
+      if (invalid.name !== "instagram") invalid.reportValidity();
       invalid.focus();
     });
   }
@@ -92,9 +101,9 @@ export default function ApplicationFlow({
     if (step === 3 && formRef.current && !checkUploads(formRef.current)) return;
     const panel = formRef.current?.querySelector<HTMLElement>(`[data-application-step="${step}"]`);
     const controls = Array.from(panel?.querySelectorAll<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>("input, select, textarea") || []);
-    const invalid = controls.find((control) => !control.checkValidity());
+    const invalid = controls.find(isInvalid);
     if (invalid) {
-      invalid.reportValidity();
+      if (invalid.name !== "instagram") invalid.reportValidity();
       invalid.focus();
       return;
     }
@@ -170,8 +179,23 @@ export default function ApplicationFlow({
       <fieldset data-application-step="2" hidden={step !== 2}>
         <legend>Your business</legend>
         <label>Business name<input name="businessName" required /></label>
-        <div className="form-grid two-column">
-          <label>Instagram or social handle (optional)<input name="instagram" placeholder="@yourbusiness" /></label>
+        <div className="form-grid two-column items-start">
+          <div>
+            <label>Instagram or social handle (required)
+              <input
+                name="instagram"
+                placeholder="@yourbusiness"
+                required
+                aria-invalid={Boolean(handleError)}
+                aria-describedby={handleError ? "social-error social-help" : "social-help"}
+                onChange={(event) => {
+                  if (handleError) setHandleError(socialHandleError(event.currentTarget.value));
+                }}
+              />
+            </label>
+            {handleError && <p className="form-error" id="social-error" role="alert">{handleError}</p>}
+            <p className="form-helper" id="social-help">Use a handle where we can message you. For other platforms, write the platform first, like TikTok @yourbusiness.</p>
+          </div>
           <label>Website (optional)<input name="website" placeholder="https://" type="url" /></label>
         </div>
         <label>City of Las Vegas business license number (optional)<input name="businessLicenseNumber" placeholder="G00-0000" /></label>
@@ -199,7 +223,7 @@ export default function ApplicationFlow({
 
       <fieldset data-application-step="3" hidden={step !== 3} onChange={() => formRef.current && checkUploads(formRef.current)}>
         <legend>Documents and photos</legend>
-        <p className="form-helper">All uploads are optional. Share any documents or photos you have available. JPG, PNG, WebP, or PDF. Choose up to 12 files, 4 MB total.</p>
+        <p className="form-helper">All uploads are optional. Use still JPG, PNG, or WebP images up to 64 megapixels. We resize large images and remove metadata. Licenses, permits, and menus can also be simple PDFs without passwords or interactive forms. Choose up to 12 files, 4 MB total.</p>
         <label>Business license upload (optional)<input accept="image/jpeg,image/png,image/webp,application/pdf" name="businessLicense" type="file" /></label>
         {applicationType === "food" ? <label>Health permit upload (optional)<input accept="image/jpeg,image/png,image/webp,application/pdf" name="healthPermit" type="file" /></label> : <label>Health permit, if selling sealed or prepackaged food (optional)<input accept="image/jpeg,image/png,image/webp,application/pdf" name="healthPermit" type="file" /></label>}
         {applicationType === "food" ? <label>Business logo (optional)<input accept="image/jpeg,image/png,image/webp" name="logo" type="file" /></label> : null}
