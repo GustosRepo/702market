@@ -8,6 +8,7 @@ import MarqueeBand from "@/components/marquee-band";
 type ContactFormSectionProps = {
   id?: string;
   showMarquee?: boolean;
+  heading?: "h1" | "h2";
 };
 
 const contactPhrases = ["comments?", "questions?", "concerns?", "wanna connect?"];
@@ -36,6 +37,7 @@ function FieldLabel({
 export default function ContactFormSection({
   id = "contact",
   showMarquee = true,
+  heading: Heading = "h2",
 }: ContactFormSectionProps) {
   const [state, action, pending] = useActionState(
     submitContactForm.bind(null, "contact"),
@@ -47,10 +49,10 @@ export default function ContactFormSection({
       {showMarquee ? <MarqueeBand className="marquee-contact" phrases={contactPhrases} label="wanna connect?" /> : null}
       <div className="home-contact-layout">
         <div className="home-contact-copy">
-          <h2 id={`${id}-heading`}>
+          <Heading id={`${id}-heading`}>
             <span>wanna</span>
             <span>connect?</span>
-          </h2>
+          </Heading>
           <div className="home-contact-socials" aria-label="Social links">
             {socialLinks.map((link) => (
               <a href={link.href} key={link.name} target="_blank" rel="noreferrer">

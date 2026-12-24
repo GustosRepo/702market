@@ -8,7 +8,7 @@ export default function ContactPage() {
   return (
     <main className="page-shell contact-page">
       <SiteHeader />
-      <ContactFormSection id="contact-page" />
+      <ContactFormSection id="contact-page" heading="h1" />
       <SiteFooter actionHref="/faq" actionLabel="Read the FAQ" />
     </main>
   );
