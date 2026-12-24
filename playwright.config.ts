@@ -1,3 +1,4 @@
+import { randomBytes } from "node:crypto";
 import { defineConfig, devices } from "@playwright/test";
 
 const baseURL = "http://127.0.0.1:3100";
@@ -44,8 +45,8 @@ export default defineConfig({
         NEXT_TELEMETRY_DISABLED: "1",
         NEXT_PUBLIC_SITE_URL: baseURL,
         NEXT_PUBLIC_SUPABASE_URL: fixtureURL,
-        NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: "e2e-publishable-key",
-        SUPABASE_SECRET_KEY: "sb_secret_e2e-fixture-key-at-least-32-characters",
+        NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: "test-only",
+        SUPABASE_SECRET_KEY: "sb_secret_" + randomBytes(32).toString("hex"),
         SUPABASE_SERVICE_ROLE_KEY: "",
         ADMIN_EMAILS: "admin@example.test",
         ADMIN_SESSION_SECRET: "",

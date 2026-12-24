@@ -147,7 +147,7 @@ export default function PhotoCarousel({ photos }: { photos: SitePhoto[] }) {
             className={styles.photo}
             key={`${photo.src}-${index}`}
             type="button"
-            aria-label={`Open photo ${index + 1}: ${photo.alt}`}
+            aria-label={`Open photo ${index + 1}: ${photo.alt}${photo.caption ? " — " + photo.caption : ""}`}
             onClick={() => {
               setActive(index);
             }}

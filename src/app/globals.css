@@ -9,6 +9,7 @@
   --blush: #fff0f6;
   --lilac: #fffaf7;
   --pink: #ff2f73;
+  --berry-ink: #901138;
   --berry: #ff514f;
   --peach: #ff7a2f;
   --sun: #ff7a2f;
@@ -413,7 +414,7 @@ em { color: var(--pink); font-style: italic; }
 .faq-hero-marquee,
 .podcast-hero-marquee {
   background: rgba(251, 250, 248, 0.72);
-  color: var(--pink);
+  color: var(--berry-ink);
   padding: 9px 0;
 }
 
@@ -421,7 +422,7 @@ em { color: var(--pink); font-style: italic; }
 .apply-hero-marquee .marquee-track span,
 .faq-hero-marquee .marquee-track span,
 .podcast-hero-marquee .marquee-track span {
-  color: var(--pink);
+  color: var(--berry-ink);
   font-family: var(--font-accent), sans-serif;
   font-size: clamp(0.95rem, 1.8vw, 1.7rem);
   font-style: normal;
@@ -461,8 +462,9 @@ em { color: var(--pink); font-style: italic; }
 
 .countdown-box {
   background: #FDD0CC;
+  box-shadow: inset 0 0 0 3px #fc574f;
   border-radius: 28px;
-  color: #FC574F;
+  color: var(--berry-ink);
   margin: 0 auto;
   max-width: 960px;
   overflow-wrap: anywhere;
@@ -546,6 +548,7 @@ em { color: var(--pink); font-style: italic; }
 .home-contact-submit,
 .podcast-form button {
   background: #f77f43;
+  color: var(--ink);
 }
 
 .marketella-home .section-heading h2,
@@ -634,7 +637,7 @@ em { color: var(--pink); font-style: italic; }
   border: 1.5px solid #fff;
   border-radius: 22px;
   box-shadow: 0 8px 24px rgba(5, 3, 4, 0.12);
-  color: #FC574F;
+  color: var(--berry-ink);
   display: flex;
   flex-direction: column;
   min-width: 0;
@@ -645,7 +648,7 @@ em { color: var(--pink); font-style: italic; }
 .press-card:focus-visible { outline: 3px solid #fff; outline-offset: 5px; }
 .press-card-image { aspect-ratio: 16 / 10; background: #ecc0c1; position: relative; }
 .press-card-image img { object-fit: cover; }
-.press-card-type { background: var(--pink); border: 1px solid #fff; border-radius: 999px; color: #fff; font-size: 0.8rem; left: 14px; letter-spacing: 0.08em; padding: 5px 12px; position: absolute; text-transform: uppercase; top: 14px; }
+.press-card-type { background: var(--berry-ink); border: 1px solid #fff; border-radius: 999px; color: #fff; font-size: 0.8rem; left: 14px; letter-spacing: 0.08em; padding: 5px 12px; position: absolute; text-transform: uppercase; top: 14px; }
 .press-card-body { align-items: flex-start; display: flex; flex: 1; flex-direction: column; gap: 14px; padding: clamp(18px, 2vw, 26px); }
 .press-card-outlet { font-size: 0.9rem; letter-spacing: 0.08em; margin: 0; text-transform: uppercase; }
 .press-card-title { flex: 1; font-family: var(--font-accent), sans-serif; font-size: clamp(1.4rem, 2vw, 1.9rem); line-height: 1.2; margin: 0; overflow-wrap: anywhere; }
@@ -688,7 +691,7 @@ em { color: var(--pink); font-style: italic; }
 }
 
 .home-contact-section {
-  background: #FC396D;
+  background: #b3144d;
   color: var(--cream);
   min-height: 760px;
 }
@@ -711,7 +714,7 @@ em { color: var(--pink); font-style: italic; }
   min-width: 0;
 }
 
-.home-contact-copy h2 {
+.home-contact-copy :is(h1, h2) {
   align-self: center;
   color: var(--cream);
   font-family: var(--font-display), sans-serif;
@@ -723,7 +726,7 @@ em { color: var(--pink); font-style: italic; }
   width: 100%;
 }
 
-.home-contact-copy h2 span {
+.home-contact-copy :is(h1, h2) span {
   display: block;
   max-width: 100%;
 }
@@ -788,7 +791,7 @@ em { color: var(--pink); font-style: italic; }
 .home-contact-field-label small {
   font-size: 0.72em;
   font-weight: 400;
-  opacity: 0.82;
+  opacity: 1;
 }
 
 .home-contact-form-grid {
@@ -1387,7 +1390,7 @@ em { color: var(--pink); font-style: italic; }
 .owners-section {
   background: #FBD2CC;
   border-top: 3px solid rgba(255, 255, 255, 0.35);
-  color: var(--pink);
+  color: var(--berry-ink);
   padding: clamp(66px, 9vw, 126px) clamp(22px, 7vw, 100px);
 }
 
@@ -1883,7 +1886,7 @@ em { color: var(--pink); font-style: italic; }
 }
 
 .faq-section-heading h2 {
-  color: var(--pink);
+  color: var(--berry-ink);
   font-family: var(--font-display), sans-serif;
   font-size: clamp(3.2rem, 6.8vw, 7.4rem);
   line-height: 1;
@@ -2313,7 +2316,7 @@ em { color: var(--pink); font-style: italic; }
 }
 
 .apply-locations-section {
-  background: #fb5850;
+  background: #bb3238;
   color: #fff;
   padding: clamp(58px, 7vw, 105px) clamp(18px, 4.8vw, 76px) clamp(70px, 8vw, 120px);
 }
@@ -2425,7 +2428,7 @@ em { color: var(--pink); font-style: italic; }
 .application-location-filters a[aria-current="true"],
 .application-location-filters a:hover {
   background: #fff;
-  color: #FC396D;
+  color: var(--berry-ink);
 }
 .application-location-filters a:focus-visible {
   outline: 3px solid #fff;
@@ -3226,7 +3229,7 @@ em { color: var(--pink); font-style: italic; }
 .contact-links a span,
 .legal-copy a:not(.text-link),
 .legal-copy .text-link {
-  color: var(--pink);
+  color: var(--berry-ink);
 }
 
 .admin-shell { background: var(--blush); display: flex; min-height: 100vh; }
@@ -3750,7 +3753,7 @@ em { color: var(--pink); font-style: italic; }
     grid-template-columns: 1fr;
   }
 
-  .home-contact-copy h2 {
+  .home-contact-copy :is(h1, h2) {
     font-size: clamp(2.8rem, 17cqi, 5.4rem);
   }
 
@@ -4039,7 +4042,7 @@ em { color: var(--pink); font-style: italic; }
   }
 
   .apply-splash h2,
-  .home-contact-copy h2,
+  .home-contact-copy :is(h1, h2),
   .press-strip h2,
   .social-podcast h2,
   .contact-splash h2 {

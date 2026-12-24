@@ -4,7 +4,7 @@
   background: #ecc0c1;
   border-radius: 20px;
   box-shadow: 0 8px 24px rgba(5, 3, 4, 0.12);
-  color: #fc396dbe;
+  color: var(--berry-ink);
   display: flex;
   gap: 24px;
   justify-content: space-between;

@@ -1,0 +1,28 @@
+{
+  "pages": [
+    "/",
+    "/about",
+    "/events",
+    "/apply",
+    "/contact",
+    "/faq",
+    "/privacy",
+    "/terms"
+  ],
+  "privacy": {
+    "decisions": {
+      "package:@supabase/ssr": {
+        "policy": "necessary",
+        "purpose": "Admin sign-in and session management."
+      },
+      "package:@supabase/supabase-js": {
+        "policy": "necessary",
+        "purpose": "Market data, vendor applications and admin access."
+      },
+      "host:api.resend.com": {
+        "policy": "necessary",
+        "purpose": "Server-side application correspondence. Disabled in QA."
+      }
+    }
+  }
+}
